@@ -1,0 +1,13 @@
+# Environment files (keep the checked-in .env.example templates)
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated output
+node_modules/
+frontend/dist/
+frontend/.output/
+frontend/.vinxi/
+backend/dist/
+coverage/
+*.log
