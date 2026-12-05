@@ -3,9 +3,10 @@ import express from "express";
 import rateLimit from "express-rate-limit";
 import helmet from "helmet";
 
-import { config } from "./config/env.js";
 import { errorHandler } from "./middleware/error-handler.js";
 import { healthRouter } from "./routes/health.routes.js";
+import { authRouter } from "./routes/auth.routes.js";
+import { config } from "./config/env.js";
 
 export function createApp() {
   const app = express();
@@ -13,7 +14,10 @@ export function createApp() {
   app.use(helmet());
   app.use(
     cors({
-      origin: config.FRONTEND_ORIGIN,
+      origin(origin, callback) {
+        const allowed = (config.CORS_ORIGINS ?? config.FRONTEND_ORIGIN).split(",").map((item) => item.trim());
+        callback(null, !origin || allowed.includes(origin));
+      },
       credentials: true,
       methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     }),
@@ -27,6 +31,8 @@ export function createApp() {
     }),
   );
   app.use(express.json({ limit: "100kb" }));
+  app.use("/api/v1/auth", authRouter);
+  app.use("/api/v1", (_req, res) => res.status(501).json({ error: { message: "Data export and account deletion are not implemented; launch blockers." } }));
   app.use("/health", healthRouter);
   app.use((_req, res) => {
     res.status(404).json({ error: { message: "Not found" } });
