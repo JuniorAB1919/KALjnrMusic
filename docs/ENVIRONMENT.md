@@ -6,7 +6,7 @@ Copy the relevant `.env.example` file to `.env` for local work. Never commit rea
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `VITE_API_BASE_URL` | No | Future public API origin. The current design preview does not make API requests. Do not put secrets in `VITE_*` variables; Vite exposes them to browser code. |
+| `VITE_API_BASE_URL` | Local default | Public API origin; defaults to `http://localhost:4000` locally. Set the production API origin at build time. Do not put secrets in `VITE_*` variables. |
 
 ## Backend (`backend/.env.example`)
 
@@ -14,7 +14,19 @@ Copy the relevant `.env.example` file to `.env` for local work. Never commit rea
 |---|---|---|
 | `NODE_ENV` | No | Runtime mode; defaults to `development`. |
 | `PORT` | No | HTTP listen port; defaults to `4000`. |
-| `FRONTEND_ORIGIN` | Yes | Single allowed browser origin for CORS, such as the local frontend origin. |
-| `MONGODB_URI` | Yes | Reserved database connection string. Required by startup configuration, but no database connection is made in this foundation phase. |
+| `FRONTEND_ORIGIN` | Yes | Primary allowed browser origin. |
+| `CORS_ORIGINS` | No | Comma-separated strict allow-list; defaults to `FRONTEND_ORIGIN`. Never use `*` with credentials. |
+| `MONGODB_URI` | Yes | MongoDB connection string. Startup fails if invalid or missing. Never log or commit it. |
+| `APP_BASE_URL` | Yes in production | Public frontend origin used to construct verification and reset links. |
+| `RESEND_API_KEY` | Yes in production | Server-only Resend key. Unset in development to use the development mailer. |
+| `EMAIL_FROM` | Yes in production | Verified sender address, e.g. `KALjnr MUSIC <accounts@example.com>`. |
+| `ACCESS_TOKEN_SECRET` | Yes in production | Random secret of at least 32 characters used to sign short-lived access cookies. |
+| `COOKIE_DOMAIN` | No | Shared parent domain when frontend/API require one; omit for localhost and unrelated domains. |
+| `COOKIE_SAME_SITE` | No | `lax` locally; use `none` with HTTPS for genuinely cross-site frontend/API origins. |
+| `TERMS_VERSION` | No | Version recorded when a user accepts the terms; defaults to `1.0`. |
 
-Provider credentials are intentionally not defined yet. Add secrets only after provider approval, and keep them on the backend. Never put provider keys in `VITE_*` variables.
+For local development, install and start MongoDB locally, then use the example URI above. Set `VITE_API_BASE_URL=http://localhost:4000` in `frontend/.env`. With no Resend key, the development mailer reports a redacted delivery notice but does not expose link tokens. To exercise email links, configure a Resend test key and send to the account owner until your domain is verified. In production, configure the verified Resend sender, API key, app URL, cookie secret, exact CORS origins, and HTTPS cookie settings. See [AUTH.md](AUTH.md) for cookie and DNS setup.
+
+Install MongoDB Community Edition and start its local service on the default port `27017` (for example, `mongod --dbpath <your-data-directory>`). The backend connects to `mongodb://127.0.0.1:27017/kaljnr_music` and creates collections/indexes on use.
+
+Verify the sender domain in Resend by publishing its SPF and DKIM DNS records. Add DMARC when ready to monitor or enforce alignment. Until the domain is verified, Resend permits test sends only to the account owner. Never put mail credentials in `VITE_*` variables.

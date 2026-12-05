@@ -1,14 +1,14 @@
 # Architecture decisions
 
-Status: initial foundations; product and provider decisions remain open.
+Status: Phase 2 authentication implemented; product and provider decisions remain open.
 
 ## Stack
 
 - Frontend remains React + TypeScript + TanStack Start and TanStack Router, built with Vite and styled with the existing Tailwind/CSS system. Routing is TanStack Router; React Router is not used.
 - Backend is a Node.js + Express REST service written in TypeScript.
-- MongoDB with Mongoose is the planned persistence layer. This phase defines schemas only; the server does not connect to the database.
-- Password hashing is planned with Argon2 or bcrypt. Authentication is not implemented in this phase.
-- Future sessions must use secure HttpOnly cookies, refresh-token rotation, and CSRF protection.
+- MongoDB with Mongoose is the persistence layer; the API connects at startup and fails fast on missing configuration.
+- Passwords use Argon2id. Sessions use signed 15-minute access cookies and rotating, hashed 30-day refresh tokens with reuse detection.
+- State-changing requests require a double-submit CSRF token. Cookie and CORS deployment settings are documented in AUTH.md.
 - Provider integration will use a `MusicProvider` adapter boundary, with Audius and Jamendo candidates and a resolver. Provider classes in this phase are unimplemented stubs.
 - Socket.IO is deferred until community functionality is approved and designed.
 
@@ -25,7 +25,7 @@ Status: initial foundations; product and provider decisions remain open.
 
 ## Current phase boundary
 
-The frontend remains a design preview. Backend work in this phase is only configuration, security middleware, health endpoint, schemas, and provider stubs. There is no authentication, playback, provider API integration, or community API.
+Account registration, verification, sign-in, sessions, and password recovery are live API flows. Music, provider API integration, and community features remain outside this phase. Design-preview wording is unchanged pending owner approval.
 
 ## Operations TODO
 

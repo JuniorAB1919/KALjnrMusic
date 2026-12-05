@@ -32,6 +32,10 @@ jobs:
   backend:
     name: Backend checks
     runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      FRONTEND_ORIGIN: http://localhost:5173
+      MONGODB_URI: mongodb://127.0.0.1:27017/kaljnr_auth_test
     defaults:
       run:
         working-directory: backend
