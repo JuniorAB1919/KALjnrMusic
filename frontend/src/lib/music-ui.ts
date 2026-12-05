@@ -10,11 +10,14 @@ export function pageHead(title: string, description: string) {
     ],
   };
 }
-export type PreviewSearch = { state?: string; email?: string };
+export type PreviewSearch = { state?: string; email?: string; token?: string };
 export function previewSearch(search: Record<string, unknown>): PreviewSearch {
   return {
-    ...(typeof search["state"] === "string" ? { state: search["state"] } : {}),
+    ...(import.meta.env.DEV && typeof search["state"] === "string"
+      ? { state: search["state"] }
+      : {}),
     ...(typeof search["email"] === "string" ? { email: search["email"] } : {}),
+    ...(typeof search["token"] === "string" ? { token: search["token"] } : {}),
   };
 }
 export function passwordRules(password: string) {

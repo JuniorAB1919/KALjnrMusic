@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { authFormPayload, authRequest, AuthApiError, verifyEmail } from "@/lib/auth-api";
 import { passwordRules, signupErrors, validEmail, type PreviewSearch } from "@/lib/music-ui";
 import { Logo, MusicScene } from "./brand";
 export type AuthMode = "signup" | "login" | "forgot" | "reset" | "verify";
@@ -183,7 +184,13 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     </div>
   );
 }
-export function AuthPage({ mode, search = {} }: { mode: AuthMode; search?: PreviewSearch }) {
+export function AuthPage({
+  mode,
+  search = {},
+}: {
+  mode: AuthMode;
+  search?: PreviewSearch & { token?: string };
+}) {
   const navigate = useNavigate();
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState(search.email ?? "");
@@ -194,6 +201,7 @@ export function AuthPage({ mode, search = {} }: { mode: AuthMode; search?: Previ
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState(search.state ?? "default");
   const [busy, setBusy] = useState(false);
+  const [serverMessage, setServerMessage] = useState("");
   const [changingEmail, setChangingEmail] = useState(false);
   const [countdown, setCountdown] = useState(
     search.state === "locked"
@@ -210,6 +218,14 @@ export function AuthPage({ mode, search = {} }: { mode: AuthMode; search?: Previ
   useEffect(() => {
     if (state === "locked" && countdown === 0) setState("default");
   }, [countdown, state]);
+  useEffect(() => {
+    if (mode !== "verify" || !search.token) return;
+    setBusy(true);
+    void verifyEmail(search.token)
+      .then(() => setState("success"))
+      .catch(() => setState("expired"))
+      .finally(() => setBusy(false));
+  }, [mode, search.token]);
   const loading = busy || state === "loading";
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -231,29 +247,60 @@ export function AuthPage({ mode, search = {} }: { mode: AuthMode; search?: Previ
     setErrors(next);
     if (Object.keys(next).length) return;
     setBusy(true);
-    await new Promise((resolve) => window.setTimeout(resolve, 700));
-    setBusy(false);
-    if (mode === "signup") {
-      await navigate({ to: "/verify-email", search: { email } });
-      return;
+    setServerMessage("");
+    try {
+      if (mode === "signup") {
+        await authRequest(
+          "register",
+          authFormPayload.signup({ username, email, password, age, terms }),
+        );
+        await navigate({ to: "/verify-email", search: { email } });
+        return;
+      }
+      if (mode === "login") {
+        await authRequest("login", authFormPayload.login(email, password));
+        await navigate({ to: "/" });
+        return;
+      }
+      if (mode === "forgot") {
+        await authRequest("forgot-password", authFormPayload.forgotPassword(email));
+        setState("success");
+        return;
+      }
+      if (mode === "reset") {
+        if (!search.token) {
+          setState("expired");
+          return;
+        }
+        await authRequest("reset-password", authFormPayload.resetPassword(search.token, password));
+        setState("success");
+        return;
+      }
+      if (mode === "verify") {
+        await authRequest("resend-verification", authFormPayload.resendVerification(email));
+        setChangingEmail(false);
+        setCountdown(60);
+        setState("resent");
+      }
+    } catch (error) {
+      const apiError = error instanceof AuthApiError ? error : null;
+      setServerMessage(apiError?.message ?? "Something went wrong. Please try again.");
+      if (apiError?.code === "LOCKED") {
+        setState("locked");
+        setCountdown(apiError?.retryAfterSeconds ?? 900);
+      } else if (apiError?.code === "VERIFY_EMAIL") {
+        await navigate({ to: "/verify-email", search: { email } });
+      } else if (apiError?.code === "INVALID_LINK") setState("expired");
+      else setState("error");
+    } finally {
+      setBusy(false);
     }
-    if (mode === "login") {
-      setState("error");
-      return;
-    }
-    if (mode === "verify") {
-      setChangingEmail(false);
-      setCountdown(60);
-      setState("resent");
-      return;
-    }
-    setState("success");
   }
   const errorNotice =
     state === "error"
       ? mode === "login"
-        ? "Incorrect email or password. Please try again."
-        : "Something went wrong. Please try again."
+        ? serverMessage || "Incorrect email or password. Please try again."
+        : serverMessage || "Something went wrong. Please try again."
       : null;
   const titles: Record<AuthMode, string> = {
     signup: "Find your people.",
@@ -381,9 +428,18 @@ export function AuthPage({ mode, search = {} }: { mode: AuthMode; search?: Previ
           <Button
             className="w-full"
             disabled={countdown > 0 || loading}
-            onClick={() => {
-              setCountdown(60);
-              setState("resent");
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await authRequest("resend-verification", authFormPayload.resendVerification(email));
+                setCountdown(60);
+                setState("resent");
+              } catch (error) {
+                setServerMessage(error instanceof Error ? error.message : "Something went wrong.");
+                setState("error");
+              } finally {
+                setBusy(false);
+              }
             }}
           >
             {loading ? <Loader2 className="animate-spin" /> : <Mail />}

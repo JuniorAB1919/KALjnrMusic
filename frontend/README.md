@@ -1,8 +1,8 @@
 # KALjnr MUSIC frontend
 
-This directory contains the KALjnr MUSIC design preview, built with React, TypeScript, TanStack Start/Router, Vite, Tailwind CSS, and Lucide. It is not a functioning music or account service: sign-up, login, email, password recovery, and playback interactions are simulated in the browser. There are no API calls, real accounts, provider playback, or saved user data.
+This directory contains KALjnr MUSIC, built with React, TypeScript, TanStack Start/Router, Vite, Tailwind CSS, and Lucide. Account flows call the real backend API; music playback and provider features are not live.
 
-Account form checks run in browser-safe helpers and are presentation-only. Do not describe an account, email, or playback action as successful outside its preview state.
+Client form checks improve feedback; the backend is authoritative for account validation. Configure `VITE_API_BASE_URL` to the backend origin when it is not `http://localhost:4000`.
 
 ## Requirements
 
