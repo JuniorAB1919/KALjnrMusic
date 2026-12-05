@@ -4,7 +4,20 @@ import { config } from "../config/env.js";
 export type Mail = { to: string; subject: string; text: string; html: string };
 export interface Mailer { send(mail: Mail): Promise<void> }
 class DevMailer implements Mailer {
-  async send(_mail: Mail) { console.info("[dev-mail] Account email accepted by the local mail sink"); }
+  private readonly printLinks = config.NODE_ENV === "development" && config.DEV_PRINT_EMAIL_LINKS && !config.RESEND_API_KEY;
+
+  constructor() {
+    if (this.printLinks) console.warn("DEV MAILER: links are being printed");
+  }
+
+  async send(mail: Mail) {
+    if (this.printLinks) {
+      const link = mail.text.match(/https?:\/\/[^\s]+/)?.[0];
+      if (link) console.info(mail.to, link);
+      return;
+    }
+    console.info("[dev-mail] Account email accepted by the local mail sink");
+  }
 }
 class ResendMailer implements Mailer {
   private client = new Resend(config.RESEND_API_KEY);

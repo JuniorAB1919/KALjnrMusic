@@ -19,13 +19,14 @@ Copy the relevant `.env.example` file to `.env` for local work. Never commit rea
 | `MONGODB_URI` | Yes | MongoDB connection string. Startup fails if invalid or missing. Never log or commit it. |
 | `APP_BASE_URL` | Yes in production | Public frontend origin used to construct verification and reset links. |
 | `RESEND_API_KEY` | Yes in production | Server-only Resend key. Unset in development to use the development mailer. |
+| `DEV_PRINT_EMAIL_LINKS` | No | Defaults to `false`. Set to `true` only for local development with no Resend key to print verification/reset links and recipients. The server refuses this setting in production. |
 | `EMAIL_FROM` | Yes in production | Verified sender address, e.g. `KALjnr MUSIC <accounts@example.com>`. |
 | `ACCESS_TOKEN_SECRET` | Yes in production | Random secret of at least 32 characters used to sign short-lived access cookies. |
 | `COOKIE_DOMAIN` | No | Shared parent domain when frontend/API require one; omit for localhost and unrelated domains. |
 | `COOKIE_SAME_SITE` | No | `lax` locally; use `none` with HTTPS for genuinely cross-site frontend/API origins. |
 | `TERMS_VERSION` | No | Version recorded when a user accepts the terms; defaults to `1.0`. |
 
-For local development, install and start MongoDB locally, then use the example URI above. Set `VITE_API_BASE_URL=http://localhost:4000` in `frontend/.env`. With no Resend key, the development mailer reports a redacted delivery notice but does not expose link tokens. To exercise email links, configure a Resend test key and send to the account owner until your domain is verified. In production, configure the verified Resend sender, API key, app URL, cookie secret, exact CORS origins, and HTTPS cookie settings. See [AUTH.md](AUTH.md) for cookie and DNS setup.
+For local development, install and start MongoDB locally, then use the example URI above. Set `VITE_API_BASE_URL=http://localhost:4000` in `frontend/.env`. With no Resend key, set `DEV_PRINT_EMAIL_LINKS=true` to print verification and reset links to the backend console; the startup warning makes this mode visible. Keep the flag false outside local development. In production, configure the verified Resend sender, API key, app URL, cookie secret, exact CORS origins, and HTTPS cookie settings. See [AUTH.md](AUTH.md) for cookie and DNS setup.
 
 Install MongoDB Community Edition and start its local service on the default port `27017` (for example, `mongod --dbpath <your-data-directory>`). The backend connects to `mongodb://127.0.0.1:27017/kaljnr_music` and creates collections/indexes on use.
 

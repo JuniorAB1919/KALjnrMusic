@@ -10,6 +10,7 @@ const envSchema = z.object({
   CORS_ORIGINS: z.string().optional(),
   APP_BASE_URL: z.string().url().optional(),
   RESEND_API_KEY: z.string().optional(),
+  DEV_PRINT_EMAIL_LINKS: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
   EMAIL_FROM: z.string().optional(),
   COOKIE_DOMAIN: z.string().optional(),
   TERMS_VERSION: z.string().default("1.0"),
@@ -30,6 +31,9 @@ if (!parsed.data.MONGODB_URI.startsWith("mongodb://") && !parsed.data.MONGODB_UR
 
 export const config = Object.freeze(parsed.data);
 
+if (config.NODE_ENV === "production" && config.DEV_PRINT_EMAIL_LINKS) {
+  throw new Error("Invalid backend environment configuration: DEV_PRINT_EMAIL_LINKS must be false in production");
+}
 if (config.NODE_ENV === "production" && (!config.APP_BASE_URL || !config.RESEND_API_KEY || !config.EMAIL_FROM)) {
   throw new Error("Invalid backend environment configuration: APP_BASE_URL, RESEND_API_KEY and EMAIL_FROM are required in production");
 }

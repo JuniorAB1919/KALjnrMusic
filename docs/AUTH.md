@@ -12,7 +12,7 @@ For local development use frontend `http://localhost:5173`, API `http://localhos
 
 ## Email setup
 
-Development without `RESEND_API_KEY` selects the development mailer, which logs only a redacted delivery notice. It does not print tokens or link bodies. To exercise email links, configure a Resend test key and send to the account owner until your domain is verified. Production requires `RESEND_API_KEY`, `EMAIL_FROM`, and `APP_BASE_URL`. In Resend, verify the sending domain and publish the exact SPF and DKIM records provided for it; configure DMARC to monitor alignment and later set an enforcement policy. Until verification completes, Resend test sends work only to the account owner. Never put the Resend key in frontend environment variables.
+Development without `RESEND_API_KEY` selects the development mailer. It prints verification and reset links with their recipient only when `NODE_ENV=development` and `DEV_PRINT_EMAIL_LINKS=true`, and displays `DEV MAILER: links are being printed`. The flag defaults to false and production startup rejects it. Production requires `RESEND_API_KEY`, `EMAIL_FROM`, and `APP_BASE_URL`. In Resend, verify the sending domain and publish the exact SPF and DKIM records provided for it; configure DMARC to monitor alignment and later set an enforcement policy. Until verification completes, Resend test sends work only to the account owner. Never put the Resend key in frontend environment variables.
 
 ## Threat model and operational limits
 
