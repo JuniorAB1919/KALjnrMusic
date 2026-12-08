@@ -14,6 +14,10 @@ const envSchema = z.object({
   PROVIDER_SPIKE_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
   AUDIUS_API_KEY: z.string().optional(),
   ADMIN_ALLOWLIST: z.string().default(""),
+  MUSIC_ACCESS_MODE: z.enum(["off", "private"]).default("off"),
+  BETA_ALLOWLIST: z.string().default(""),
+  ALLOW_PRIVATE_BETA_IN_PRODUCTION: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+  HISTORY_RETENTION_DAYS: z.coerce.number().int().min(1).max(3650).default(90),
   EMAIL_FROM: z.string().optional(),
   COOKIE_DOMAIN: z.string().optional(),
   TERMS_VERSION: z.string().default("1.0"),
@@ -40,8 +44,11 @@ if (config.NODE_ENV === "production" && config.DEV_PRINT_EMAIL_LINKS) {
 if (config.NODE_ENV === "production" && config.PROVIDER_SPIKE_ENABLED) {
   throw new Error("Invalid backend environment configuration: PROVIDER_SPIKE_ENABLED must be false in production");
 }
-if (config.PROVIDER_SPIKE_ENABLED && !config.AUDIUS_API_KEY) {
-  throw new Error("Invalid backend environment configuration: AUDIUS_API_KEY is required when PROVIDER_SPIKE_ENABLED is true");
+if ((config.PROVIDER_SPIKE_ENABLED || config.MUSIC_ACCESS_MODE === "private") && !config.AUDIUS_API_KEY) {
+  throw new Error("Invalid backend environment configuration: AUDIUS_API_KEY is required when music access is enabled");
+}
+if (config.NODE_ENV === "production" && config.MUSIC_ACCESS_MODE === "private" && !config.ALLOW_PRIVATE_BETA_IN_PRODUCTION) {
+  throw new Error("Invalid backend environment configuration: ALLOW_PRIVATE_BETA_IN_PRODUCTION=true is required for private music beta in production");
 }
 if (config.NODE_ENV === "production" && (!config.APP_BASE_URL || !config.RESEND_API_KEY || !config.EMAIL_FROM)) {
   throw new Error("Invalid backend environment configuration: APP_BASE_URL, RESEND_API_KEY and EMAIL_FROM are required in production");

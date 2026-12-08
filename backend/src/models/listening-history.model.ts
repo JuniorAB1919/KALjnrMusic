@@ -1,4 +1,4 @@
-import { model, models, Schema } from "mongoose";
+import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
 
 import { trackReferenceSchema } from "./track-reference.js";
 
@@ -13,4 +13,4 @@ const listeningHistorySchema = new Schema(
 
 listeningHistorySchema.index({ user: 1, listenedAt: -1 });
 
-export const ListeningHistory = models.ListeningHistory ?? model("ListeningHistory", listeningHistorySchema);
+export const ListeningHistory = (models.ListeningHistory ?? model("ListeningHistory", listeningHistorySchema)) as Model<InferSchemaType<typeof listeningHistorySchema>>;

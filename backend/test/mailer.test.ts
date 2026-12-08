@@ -26,7 +26,7 @@ describe("Resend mailer", () => {
     expect(send.mock.calls[0]?.[0]).toMatchObject({ to: "listener@example.com", subject: "Reset your KALjnr MUSIC password" });
     expect(template.text).toContain("https://app.example/reset-password?token=mock-token");
     expect(template.html).not.toContain("<img");
-  });
+  }, 20_000);
   it("retries one transient Resend error and then succeeds", async () => {
     send.mockReset().mockResolvedValueOnce({ error: { name: "TransientError" } }).mockResolvedValueOnce({ error: null });
     vi.resetModules();

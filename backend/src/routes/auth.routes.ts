@@ -26,12 +26,18 @@ const audit = (action: string, actor?: unknown, metadata?: Record<string, unknow
 const origins = (config.CORS_ORIGINS ?? config.FRONTEND_ORIGIN).split(",").map((v) => v.trim());
 const cookieBase = { httpOnly: true, secure: config.NODE_ENV === "production", sameSite: config.COOKIE_SAME_SITE, ...(config.COOKIE_DOMAIN ? { domain: config.COOKIE_DOMAIN } : {}) } as const;
 const setAccess = (res: import("express").Response, id: string) => {
+  res.clearCookie("kal_access", { ...cookieBase, path: "/api/v1/auth" });
   const payload = Buffer.from(JSON.stringify({ sub: id, exp: Date.now() + 15 * 60_000 })).toString("base64url");
   const signature = createHmac("sha256", config.ACCESS_TOKEN_SECRET).update(payload).digest("base64url");
-  res.cookie("kal_access", `${payload}.${signature}`, { ...cookieBase, path: "/api/v1/auth", maxAge: 15 * 60_000 });
+  res.cookie("kal_access", `${payload}.${signature}`, { ...cookieBase, path: "/api/v1", maxAge: 15 * 60_000 });
 };
-const setRefresh = (res: import("express").Response, token: string) => res.cookie("kal_refresh", token, { ...cookieBase, path: "/api/v1/auth", maxAge: 30 * 86400_000 });
+const setRefresh = (res: import("express").Response, token: string) => {
+  res.clearCookie("kal_refresh", { ...cookieBase, path: "/api/v1/auth" });
+  res.cookie("kal_refresh", token, { ...cookieBase, path: "/api/v1", maxAge: 30 * 86400_000 });
+};
 const clearSessionCookies = (res: import("express").Response) => {
+  res.clearCookie("kal_access", { ...cookieBase, path: "/api/v1" });
+  res.clearCookie("kal_refresh", { ...cookieBase, path: "/api/v1" });
   res.clearCookie("kal_access", { ...cookieBase, path: "/api/v1/auth" });
   res.clearCookie("kal_refresh", { ...cookieBase, path: "/api/v1/auth" });
 };

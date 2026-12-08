@@ -1,4 +1,4 @@
-import { model, models, Schema } from "mongoose";
+import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
 
 import { trackReferenceSchema } from "./track-reference.js";
 
@@ -12,4 +12,4 @@ const likeSchema = new Schema(
 
 likeSchema.index({ user: 1, "track.provider": 1, "track.providerTrackId": 1 }, { unique: true });
 
-export const Like = models.Like ?? model("Like", likeSchema);
+export const Like = (models.Like ?? model("Like", likeSchema)) as Model<InferSchemaType<typeof likeSchema>>;

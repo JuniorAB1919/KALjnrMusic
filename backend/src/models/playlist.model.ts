@@ -1,4 +1,4 @@
-import { model, models, Schema } from "mongoose";
+import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
 
 import { trackReferenceSchema } from "./track-reference.js";
 
@@ -15,4 +15,4 @@ const playlistSchema = new Schema(
 
 playlistSchema.index({ owner: 1, updatedAt: -1 });
 
-export const Playlist = models.Playlist ?? model("Playlist", playlistSchema);
+export const Playlist = (models.Playlist ?? model("Playlist", playlistSchema)) as Model<InferSchemaType<typeof playlistSchema>>;

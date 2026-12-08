@@ -99,6 +99,16 @@ describe("Audius REST client", () => {
     expect(tracks[0]?.providerTrackId).toBe("track-123");
   });
 
+  it("batch-fetches saved references through the Audius tracks endpoint", async () => {
+    const fetcher = vi.fn(async () => response({ data: [{ ...goodTrack, id: "one" }, { ...goodTrack, id: "two" }] }));
+    const provider = new AudiusProvider({ apiKey, fetcher });
+    const tracks = await provider.getTracks(["one", "two"]);
+    const [url] = fetcher.mock.calls[0] ?? [];
+    expect(new URL(String(url)).pathname).toBe("/v1/tracks");
+    expect(new URL(String(url)).searchParams.getAll("id")).toEqual(["one", "two"]);
+    expect(tracks.map((track) => track.providerTrackId)).toEqual(["one", "two"]);
+  });
+
   it("retries a server error once with backoff and returns generic errors", async () => {
     const sleep = vi.fn(async () => undefined);
     const fetcher = vi.fn().mockResolvedValueOnce(response({ detail: apiKey }, 503)).mockResolvedValueOnce(response({ data: [] }));
@@ -143,5 +153,14 @@ describe("Audius REST client", () => {
     const provider = new AudiusProvider({ apiKey, fetcher: vi.fn(async () => response({}, 403)) });
     await expect(provider.resolveStream("track-123")).rejects.toBeInstanceOf(AudiusProviderError);
     await expect(provider.resolveStream("track-123")).rejects.toMatchObject({ code: "KEY_RESTRICTED" });
+  });
+
+  it("opens a short circuit after repeated upstream failures", async () => {
+    const fetcher = vi.fn(async () => response({ detail: "unavailable" }, 503));
+    const provider = new AudiusProvider({ apiKey, fetcher, sleep: async () => undefined });
+    for (let attempt = 0; attempt < 3; attempt++) await expect(provider.searchTracks("jazz")).rejects.toMatchObject({ code: "UPSTREAM_ERROR" });
+    const calls = fetcher.mock.calls.length;
+    await expect(provider.searchTracks("jazz")).rejects.toMatchObject({ code: "UPSTREAM_ERROR" });
+    expect(fetcher).toHaveBeenCalledTimes(calls);
   });
 });

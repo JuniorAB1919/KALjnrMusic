@@ -1,5 +1,5 @@
 import { config } from "../../config/env.js";
-import type { AudiusEligibilityFacts, AudiusProviderTrack } from "./audius.provider.js";
+import type { AudiusArtist, AudiusEligibilityFacts, AudiusPlaylist, AudiusProviderTrack } from "./audius.provider.js";
 import { AudiusProvider } from "./audius.provider.js";
 
 export type EligibilityReason =
@@ -51,9 +51,45 @@ export class MusicResolver {
     return tracks.map((track) => this.evaluate(track));
   }
 
+  searchArtists(query: string, limit: number, offset: number): Promise<AudiusArtist[]> {
+    return this.provider.searchArtists(query, limit, offset);
+  }
+
+  searchPlaylists(
+    query: string,
+    limit: number,
+    offset: number,
+  ): Promise<Array<Omit<AudiusPlaylist, "tracks"> & { tracks: EvaluatedAudiusTrack[] }>> {
+    return this.provider.searchPlaylists(query, limit, offset).then((playlists) =>
+      playlists.map((playlist) => ({ ...playlist, tracks: playlist.tracks.map((track) => this.evaluate(track)) })),
+    );
+  }
+
+  getArtist(id: string) {
+    return this.provider.getArtist(id);
+  }
+
+  async getArtistTracks(id: string, limit = 25, offset = 0) {
+    return (await this.provider.getArtistTracks(id, limit, offset)).map((track) => this.evaluate(track));
+  }
+
+  async getPlaylist(id: string) {
+    const playlist = await this.provider.getPlaylist(id);
+    return playlist ? { ...playlist, tracks: playlist.tracks.map((track) => this.evaluate(track)) } : null;
+  }
+
+  async trending(genre: string | undefined, time: string, limit = 25) {
+    return (await this.provider.getTrendingTracks(genre, time, limit)).map((track) => this.evaluate(track));
+  }
+
   async resolve(providerTrackId: string): Promise<EvaluatedAudiusTrack | null> {
     const track = await this.provider.getTrack(providerTrackId);
     return track ? this.evaluate(track) : null;
+  }
+
+  async resolveMany(providerTrackIds: string[]): Promise<EvaluatedAudiusTrack[]> {
+    const tracks = await this.provider.getTracks(providerTrackIds);
+    return tracks.map((track) => this.evaluate(track));
   }
 
   async resolveStream(providerTrackId: string): Promise<{ track: EvaluatedAudiusTrack; url: string }> {

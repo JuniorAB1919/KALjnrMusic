@@ -80,10 +80,10 @@ describe("authentication API integration", () => {
     await User.updateOne({ email }, { $set: { lockedUntil: new Date(Date.now() - 1000), failedLoginCount: 0 } });
     const login = await post("login", { identity: "listener_1", password });
     expect(login.status).toBe(200);
-    const initialRefresh = cookiePart(login.headers.getSetCookie().find((value) => value.startsWith("kal_refresh=")) ?? "");
+    const initialRefresh = cookiePart(login.headers.getSetCookie().find((value) => value.startsWith("kal_refresh=") && value.includes("Path=/api/v1;")) ?? "");
     const refreshResponse = await post("refresh", {}, initialRefresh);
     expect(refreshResponse.status).toBe(200);
-    const rotatedRefresh = cookiePart(refreshResponse.headers.getSetCookie().find((value) => value.startsWith("kal_refresh=")) ?? "");
+    const rotatedRefresh = cookiePart(refreshResponse.headers.getSetCookie().find((value) => value.startsWith("kal_refresh=") && value.includes("Path=/api/v1;")) ?? "");
     expect(rotatedRefresh).not.toBe(initialRefresh);
     expect((await post("refresh", {}, initialRefresh)).status).toBe(401);
     expect(await RefreshToken.countDocuments({ familyId: (await RefreshToken.findOne())?.familyId, revokedAt: { $ne: null } })).toBe(2);

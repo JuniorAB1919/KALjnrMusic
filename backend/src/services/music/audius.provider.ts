@@ -36,6 +36,16 @@ export type AudiusProviderTrack = ProviderTrack & {
   eligibilityFacts: AudiusEligibilityFacts;
 };
 
+export type AudiusArtist = { id: string; name: string; handle: string; artwork?: string; permalink: string; bio?: string };
+export type AudiusPlaylist = {
+  id: string;
+  title: string;
+  artist: string;
+  artwork?: string;
+  permalink: string;
+  tracks: AudiusProviderTrack[];
+};
+
 type RawRecord = Record<string, unknown>;
 type AudiusResponse = { data?: unknown };
 type RateLimiter = { take(): void };
@@ -86,9 +96,9 @@ function artworkUrl(value: unknown): string | undefined {
   const artwork = asRecord(value);
   return (
     asString(value) ??
-    asString(artwork["1000x1000"]) ??
+    asString(artwork["150x150"]) ??
     asString(artwork["480x480"]) ??
-    asString(artwork["150x150"])
+    asString(artwork["1000x1000"])
   );
 }
 
@@ -106,6 +116,37 @@ function permalinkFor(track: RawRecord, user: RawRecord, id: string): string {
   const slug = asString(track["slug"]);
   if (handle && slug) return `https://audius.co/${encodeURIComponent(handle)}/${encodeURIComponent(slug)}`;
   return `https://audius.co/${encodeURIComponent(id)}`;
+}
+
+function normalizeArtist(value: unknown): AudiusArtist {
+  const artist = asRecord(value);
+  const id = asString(artist["id"]) ?? "";
+  const handle = asString(artist["handle"]) ?? "unknown";
+  const art = artworkUrl(artist["profile_picture"]);
+  const bio = asString(artist["bio"]);
+  return {
+    id,
+    name: asString(artist["name"]) ?? handle,
+    handle,
+    ...(art ? { artwork: art } : {}),
+    permalink: permalinkFor(artist, artist, id),
+    ...(bio ? { bio } : {}),
+  };
+}
+
+function normalizePlaylist(value: unknown): AudiusPlaylist {
+  const playlist = asRecord(value);
+  const id = asString(playlist["id"]) ?? "";
+  const user = asRecord(playlist["user"]);
+  const art = artworkUrl(playlist["artwork"]);
+  return {
+    id,
+    title: asString(playlist["playlist_name"]) ?? asString(playlist["title"]) ?? "Untitled playlist",
+    artist: asString(user["name"]) ?? asString(user["handle"]) ?? "Unknown artist",
+    ...(art ? { artwork: art } : {}),
+    permalink: `https://audius.co/playlist/${encodeURIComponent(id)}`,
+    tracks: Array.isArray(playlist["tracks"]) ? playlist["tracks"].map(normalizeAudiusTrack) : [],
+  };
 }
 
 export function normalizeAudiusTrack(value: unknown): AudiusProviderTrack {
@@ -167,6 +208,8 @@ export class AudiusProvider {
   private readonly retryDelayMs: number;
   private readonly limiter: RateLimiter;
   private readonly sleep: (milliseconds: number) => Promise<void>;
+  private consecutiveFailures = 0;
+  private circuitOpenedUntil = 0;
 
   constructor(options: AudiusProviderOptions = {}) {
     this.apiKey = options.apiKey ?? config.AUDIUS_API_KEY ?? "";
@@ -189,9 +232,50 @@ export class AudiusProvider {
     return result.data.map(normalizeAudiusTrack);
   }
 
+  async searchArtists(query: string, limit = 10, offset = 0): Promise<AudiusArtist[]> {
+    const result = await this.request("/users/search", { query, limit: String(limit), offset: String(offset) });
+    if (!result || !Array.isArray(result.data)) throw new AudiusProviderError("UPSTREAM_ERROR");
+    return result.data.map(normalizeArtist);
+  }
+
+  async searchPlaylists(query: string, limit = 10, offset = 0): Promise<AudiusPlaylist[]> {
+    const result = await this.request("/playlists/search", { query, limit: String(limit), offset: String(offset) });
+    if (!result || !Array.isArray(result.data)) throw new AudiusProviderError("UPSTREAM_ERROR");
+    return result.data.map(normalizePlaylist);
+  }
+
+  async getArtist(id: string): Promise<AudiusArtist | null> {
+    const result = await this.request(`/users/${encodeURIComponent(id)}`, {}, true);
+    return result ? normalizeArtist(result.data) : null;
+  }
+
+  async getArtistTracks(id: string, limit = 25, offset = 0): Promise<AudiusProviderTrack[]> {
+    const result = await this.request(`/users/${encodeURIComponent(id)}/tracks`, { limit: String(limit), offset: String(offset) });
+    if (!result || !Array.isArray(result.data)) throw new AudiusProviderError("UPSTREAM_ERROR");
+    return result.data.map(normalizeAudiusTrack);
+  }
+
+  async getPlaylist(id: string): Promise<AudiusPlaylist | null> {
+    const result = await this.request(`/playlists/${encodeURIComponent(id)}`, {}, true);
+    return result ? normalizePlaylist(result.data) : null;
+  }
+
+  async getTrendingTracks(genre: string | undefined, time: string, limit = 25): Promise<AudiusProviderTrack[]> {
+    const result = await this.request("/tracks/trending", { time, limit: String(limit), ...(genre ? { genre } : {}) });
+    if (!result || !Array.isArray(result.data)) throw new AudiusProviderError("UPSTREAM_ERROR");
+    return result.data.map(normalizeAudiusTrack);
+  }
+
   async getTrack(id: string): Promise<AudiusProviderTrack | null> {
     const result = await this.request(`/tracks/${encodeURIComponent(id)}`, {}, true);
     return result ? normalizeAudiusTrack(result.data) : null;
+  }
+
+  async getTracks(ids: string[]): Promise<AudiusProviderTrack[]> {
+    if (!ids.length) return [];
+    const result = await this.request("/tracks", { id: ids });
+    if (!result || !Array.isArray(result.data)) throw new AudiusProviderError("UPSTREAM_ERROR");
+    return result.data.map(normalizeAudiusTrack);
   }
 
   async resolveStream(id: string): Promise<string> {
@@ -227,13 +311,16 @@ export class AudiusProvider {
 
   private async request(
     path: string,
-    params: Record<string, string>,
+    params: Record<string, string | string[]>,
     notFoundAsNull = false,
     streamRequest = false,
   ): Promise<AudiusResponse | null> {
     if (!this.apiKey) throw new AudiusProviderError("UPSTREAM_ERROR");
+    if (Date.now() < this.circuitOpenedUntil) throw new AudiusProviderError("UPSTREAM_ERROR");
     const url = new URL(`${this.baseUrl}${path}`);
-    for (const [key, value] of Object.entries(params)) url.searchParams.set(key, value);
+    for (const [key, value] of Object.entries(params)) {
+      for (const item of Array.isArray(value) ? value : [value]) url.searchParams.append(key, item);
+    }
 
     for (let attempt = 0; attempt < 2; attempt++) {
       this.limiter.take();
@@ -248,15 +335,19 @@ export class AudiusProvider {
           throw new AudiusProviderError(streamRequest ? "KEY_RESTRICTED" : "UPSTREAM_ERROR");
         }
         if (response.status >= 500 && attempt === 0) {
+          this.recordUpstreamFailure();
           await this.sleep(this.retryDelayMs);
           continue;
         }
+        if (response.status >= 500) this.recordUpstreamFailure();
         if (!response.ok) throw new AudiusProviderError("UPSTREAM_ERROR");
         const body = (await response.json()) as unknown;
         const parsed = asRecord(body) as AudiusResponse;
+        this.consecutiveFailures = 0;
         return parsed;
       } catch (error) {
         if (error instanceof AudiusProviderError) throw error;
+        this.recordUpstreamFailure();
         if (attempt === 0) {
           await this.sleep(this.retryDelayMs);
           continue;
@@ -265,5 +356,10 @@ export class AudiusProvider {
       }
     }
     throw new AudiusProviderError("UPSTREAM_ERROR");
+  }
+
+  private recordUpstreamFailure() {
+    this.consecutiveFailures++;
+    if (this.consecutiveFailures >= 5) this.circuitOpenedUntil = Date.now() + 15_000;
   }
 }
