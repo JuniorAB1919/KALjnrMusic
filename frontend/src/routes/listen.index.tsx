@@ -9,6 +9,7 @@ import {
   TrackList,
 } from "@/components/music/track-list";
 import { musicService } from "@/lib/music-service";
+import { GenreCard } from "@/components/music/genre-card";
 
 export const Route = createFileRoute("/listen/")({ component: ListenerHome });
 function ListenerHome() {
@@ -62,14 +63,11 @@ function ListenerHome() {
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {(genres.data?.genres ?? []).slice(0, 8).map((genre, index) => (
-              <Link
+              <GenreCard
                 key={genre}
-                to="/listen/genre/$genre"
-                params={{ genre }}
+                genre={genre}
                 className={`flex min-h-24 items-end rounded-xl border border-border p-4 font-display text-lg font-semibold transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${index % 4 === 1 ? "bg-accent" : "bg-card"}`}
-              >
-                {genre}
-              </Link>
+              />
             ))}
           </div>
         )}

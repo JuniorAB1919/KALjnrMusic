@@ -10,6 +10,7 @@ import {
 } from "@/components/music/track-list";
 import { musicService } from "@/lib/music-service";
 import type { MusicArtist, MusicPlaylist, MusicSearchType, MusicTrack } from "@/lib/music-types";
+import { GenreCard } from "@/components/music/genre-card";
 
 export const Route = createFileRoute("/listen/explore")({
   validateSearch: (search: Record<string, unknown>) => ({
@@ -116,14 +117,11 @@ function Explore() {
           ) : (
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
               {(genres.data?.genres ?? []).map((genre, index) => (
-                <Link
+                <GenreCard
                   key={genre}
-                  to="/listen/genre/$genre"
-                  params={{ genre }}
+                  genre={genre}
                   className={`flex min-h-28 items-end rounded-xl border border-border p-4 font-display text-lg font-semibold hover:border-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${index % 3 === 0 ? "bg-accent" : "bg-card"}`}
-                >
-                  {genre}
-                </Link>
+                />
               ))}
             </div>
           )}
