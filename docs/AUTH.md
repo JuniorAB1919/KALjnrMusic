@@ -6,9 +6,10 @@ Access cookies last 15 minutes. Rotating refresh cookies last 30 days; the datab
 
 ## Cookies, CSRF and CORS
 
-Cookies are `HttpOnly`, `Secure` in production, and scoped to `/api/v1/auth`. The readable `kal_csrf` cookie is a random double-submit token; every state-changing API call must also send it in `X-CSRF-Token`. CORS accepts only `CORS_ORIGINS` (comma-separated exact origins) or `FRONTEND_ORIGIN`, with credentials enabled and no wildcard.
+Access and refresh cookies are `HttpOnly`, scoped to `/api/v1`, `SameSite` follows `COOKIE_SAME_SITE`, and `Secure` is enabled in production and disabled in development. `kal_csrf` is readable by the frontend, scoped to `/`, and uses the same `Secure` and `SameSite` rules. The frontend fetches `/api/v1/auth/csrf` with credentials, stores the returned double-submit token, then sends it in `X-CSRF-Token` on every state-changing request. The browser must accept cookies for the API origin and credentialed fetches must remain enabled.
 
-For local development use frontend `http://localhost:5173`, API `http://localhost:4000`, `COOKIE_SAME_SITE=lax`, and no cookie domain. For separate production sites, use HTTPS, `COOKIE_SAME_SITE=none`, `Secure`, and a shared cookie parent domain only when both origins are under it. Separate registrable domains may block third-party cookies; deploy the API under the frontend site or use a same-site reverse proxy in that case. Keep API and app URLs exact in CORS and `APP_BASE_URL`.
+For local development with frontend `http://localhost:5173` and API `http://localhost:4000`, leave `VITE_API_BASE_URL` unset (it falls back to `http://localhost:4000`) or set it to that exact API origin. Set `FRONTEND_ORIGIN` and `CORS_ORIGINS` to exactly `http://localhost:5173`, keep `COOKIE_SAME_SITE=lax`, and leave `COOKIE_DOMAIN` empty. The origins use different ports but share localhost and are same-site; development cookies are not Secure, so the browser can store them over HTTP. CORS must allow credentials and must never use `*`. For genuinely cross-site production origins use HTTPS, `COOKIE_SAME_SITE=none`, and `Secure`; shared cookie domains only work when both hosts share a parent. Separate registrable domains may block third-party cookies; use a same-site API hostname or reverse proxy in that case.
+
 
 ## Email setup
 

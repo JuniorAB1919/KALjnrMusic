@@ -17,6 +17,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { authFormPayload, authRequest, AuthApiError, verifyEmail } from "@/lib/auth-api";
 import { passwordRules, signupErrors, validEmail, type PreviewSearch } from "@/lib/music-ui";
+import { destinationAfterAuth } from "@/lib/auth-navigation";
 import { Logo, MusicScene } from "./brand";
 export type AuthMode = "signup" | "login" | "forgot" | "reset" | "verify";
 export function Alert({
@@ -222,10 +223,10 @@ export function AuthPage({
     if (mode !== "verify" || !search.token) return;
     setBusy(true);
     void verifyEmail(search.token)
-      .then(() => setState("success"))
+      .then(() => navigate({ href: destinationAfterAuth(search.returnTo) }))
       .catch(() => setState("expired"))
       .finally(() => setBusy(false));
-  }, [mode, search.token]);
+  }, [mode, navigate, search.returnTo, search.token]);
   const loading = busy || state === "loading";
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -254,12 +255,15 @@ export function AuthPage({
           "register",
           authFormPayload.signup({ username, email, password, age, terms }),
         );
-        await navigate({ to: "/verify-email", search: { email } });
+        await navigate({
+          to: "/verify-email",
+          search: { email, ...(search.returnTo ? { returnTo: search.returnTo } : {}) },
+        });
         return;
       }
       if (mode === "login") {
         await authRequest("login", authFormPayload.login(email, password));
-        await navigate({ to: "/" });
+        await navigate({ href: destinationAfterAuth(search.returnTo) });
         return;
       }
       if (mode === "forgot") {
@@ -289,7 +293,10 @@ export function AuthPage({
         setState("locked");
         setCountdown(apiError?.retryAfterSeconds ?? 900);
       } else if (apiError?.code === "VERIFY_EMAIL") {
-        await navigate({ to: "/verify-email", search: { email } });
+        await navigate({
+          to: "/verify-email",
+          search: { email, ...(search.returnTo ? { returnTo: search.returnTo } : {}) },
+        });
       } else if (apiError?.code === "INVALID_LINK") setState("expired");
       else setState("error");
     } finally {
@@ -601,7 +608,11 @@ export function AuthPage({
         <>
           <p className="form-bottom">
             {mode === "signup" ? "Already have an account?" : "New around here?"}{" "}
-            <Link to={mode === "signup" ? "/login" : "/signup"} className="inline-link">
+            <Link
+              to={mode === "signup" ? "/login" : "/signup"}
+              search={search.returnTo ? { returnTo: search.returnTo } : {}}
+              className="inline-link"
+            >
               {mode === "signup" ? "Log in" : "Sign-up preview"}
             </Link>
           </p>

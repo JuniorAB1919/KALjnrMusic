@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type { AddressInfo } from "node:net";
+import { createHash } from "node:crypto";
 import { MongoMemoryServer } from "mongodb-memory-server";
 
 const { sent, send } = vi.hoisted(() => {
@@ -72,7 +73,12 @@ describe("authentication API integration", () => {
     const registered = await post("register", { username: "listener_1", email, password, ageConfirmed: true, termsAccepted: true });
     expect(registered.status).toBe(200);
     expect(sent).toHaveLength(1);
-    expect((await post("verify-email", { token: tokenFromMail(0) })).status).toBe(200);
+    const verified = await post("verify-email", { token: tokenFromMail(0) });
+    expect(verified.status).toBe(200);
+    const verifyAccessCookie = verified.headers.getSetCookie().find((value) => value.startsWith("kal_access=") && value.includes("Path=/api/v1;")) ?? "";
+    expect(verifyAccessCookie).toContain("HttpOnly");
+    expect(verifyAccessCookie).not.toContain("Secure");
+    expect((await fetch(`${baseUrl}/api/v1/auth/me`, { headers: { cookie: cookiePart(verifyAccessCookie) } })).status).toBe(200);
     expect((await post("verify-email", { token: tokenFromMail(0) })).status).toBe(400);
 
     for (let attempt = 0; attempt < 5; attempt++) expect((await post("login", { identity: email, password: "WrongPass1!" })).status).toBe(attempt === 4 ? 423 : 401);
@@ -80,13 +86,26 @@ describe("authentication API integration", () => {
     await User.updateOne({ email }, { $set: { lockedUntil: new Date(Date.now() - 1000), failedLoginCount: 0 } });
     const login = await post("login", { identity: "listener_1", password });
     expect(login.status).toBe(200);
+    const accessCookie = login.headers.getSetCookie().find((value) => value.startsWith("kal_access=") && value.includes("Path=/api/v1;")) ?? "";
+    expect(accessCookie).toContain("HttpOnly");
+    expect(accessCookie).toContain("Path=/api/v1");
+    expect(accessCookie).toContain("SameSite=Lax");
+    expect(accessCookie).not.toContain("Secure");
+    expect(accessCookie).not.toContain("Domain=");
+    const accessPart = cookiePart(accessCookie);
+    const me = await fetch(`${baseUrl}/api/v1/auth/me`, { headers: { cookie: accessPart } });
+    expect(me.status).toBe(200);
+    expect((await me.json() as { user: { username: string } }).user.username).toBe("listener_1");
     const initialRefresh = cookiePart(login.headers.getSetCookie().find((value) => value.startsWith("kal_refresh=") && value.includes("Path=/api/v1;")) ?? "");
     const refreshResponse = await post("refresh", {}, initialRefresh);
     expect(refreshResponse.status).toBe(200);
     const rotatedRefresh = cookiePart(refreshResponse.headers.getSetCookie().find((value) => value.startsWith("kal_refresh=") && value.includes("Path=/api/v1;")) ?? "");
     expect(rotatedRefresh).not.toBe(initialRefresh);
     expect((await post("refresh", {}, initialRefresh)).status).toBe(401);
-    expect(await RefreshToken.countDocuments({ familyId: (await RefreshToken.findOne())?.familyId, revokedAt: { $ne: null } })).toBe(2);
+    const initialTokenHash = createHash("sha256").update(decodeURIComponent(initialRefresh.split("=")[1] ?? "")).digest("hex");
+    const initialSession = await RefreshToken.findOne({ tokenHash: initialTokenHash });
+    expect(initialSession).not.toBeNull();
+    expect(await RefreshToken.countDocuments({ familyId: initialSession?.familyId, revokedAt: { $ne: null } })).toBe(2);
     expect((await post("login", { identity: email, password })).status).toBe(200);
   }, 60_000);
 

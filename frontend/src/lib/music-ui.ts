@@ -10,7 +10,7 @@ export function pageHead(title: string, description: string) {
     ],
   };
 }
-export type PreviewSearch = { state?: string; email?: string; token?: string };
+export type PreviewSearch = { state?: string; email?: string; token?: string; returnTo?: string };
 export function previewSearch(search: Record<string, unknown>): PreviewSearch {
   return {
     ...(import.meta.env.DEV && typeof search["state"] === "string"
@@ -18,6 +18,7 @@ export function previewSearch(search: Record<string, unknown>): PreviewSearch {
       : {}),
     ...(typeof search["email"] === "string" ? { email: search["email"] } : {}),
     ...(typeof search["token"] === "string" ? { token: search["token"] } : {}),
+    ...(typeof search["returnTo"] === "string" ? { returnTo: search["returnTo"] } : {}),
   };
 }
 export function passwordRules(password: string) {

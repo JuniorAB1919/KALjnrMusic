@@ -6,7 +6,7 @@ Copy the relevant `.env.example` file to `.env` for local work. Never commit rea
 
 | Variable | Required | Purpose |
 |---|---|---|
-| `VITE_API_BASE_URL` | Local default | Public API origin; defaults to `http://localhost:4000` locally. Set the production API origin at build time. Do not put secrets in `VITE_*` variables. |
+| `VITE_API_BASE_URL` | Local default | Public API origin; defaults to `http://localhost:4000` when unset. Set the production API origin at build time. Do not put secrets in `VITE_*` variables. |
 
 ## Backend (`backend/.env.example`)
 
@@ -44,4 +44,4 @@ Verify the sender domain in Resend by publishing its SPF and DKIM DNS records. A
 
 The optional `/dev/provider-spike` page is development-only. Set backend `PROVIDER_SPIKE_ENABLED=true`, `AUDIUS_API_KEY`, and `ADMIN_ALLOWLIST` to use it. Keep the API key only in the backend environment. A production frontend build excludes the route and a production backend refuses the enabled flag. See [AUDIUS_SPIKE.md](AUDIUS_SPIKE.md).
 
-The `/listen` route tree is available to the frontend, but all pages stay at the not-available state until a credentialed request passes the backend beta gate. For separate frontend and API origins, set `CORS_ORIGINS` to the exact frontend origin, set `FRONTEND_ORIGIN` to that same origin, and configure `COOKIE_SAME_SITE=none`, `Secure` cookies, and a shared `COOKIE_DOMAIN` only when the domains share a parent. HTTPS is required for cross-site cookies. Localhost frontend/API ports are same-site; omit `COOKIE_DOMAIN` and use `COOKIE_SAME_SITE=lax` locally. Music endpoints use the same CSRF double-submit cookie/header check as other mutations.
+The `/listen` route tree is available to the frontend, but music stays at the not-available state unless a logged-in, verified account passes the backend beta allowlist gate. For local frontend `http://localhost:5173` and API `http://localhost:4000`, leave `VITE_API_BASE_URL` unset or set it to `http://localhost:4000`. Set both `FRONTEND_ORIGIN` and `CORS_ORIGINS` to the exact frontend origin, use `COOKIE_SAME_SITE=lax`, leave `COOKIE_DOMAIN` empty, and use `NODE_ENV=development` (cookies are then not Secure). CORS must use credentials and an exact allow-list; wildcard origins cannot be used with credentials. The ports differ, but localhost is same-site, so the browser accepts these cookies over HTTP. Mutations first fetch the CSRF token with credentials and then echo it in the `X-CSRF-Token` header. In production, use HTTPS and `Secure`; use `COOKIE_SAME_SITE=none` for cross-site origins, and set a cookie parent domain only when the two hosts share one. Separate registrable domains may block third-party cookies; use a same-site API hostname or reverse proxy instead.

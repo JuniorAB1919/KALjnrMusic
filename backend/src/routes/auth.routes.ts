@@ -9,6 +9,7 @@ import { RefreshToken } from "../models/refresh-token.model.js";
 import { AuditLog } from "../models/audit-log.model.js";
 import { csrfToken, requireCsrf } from "../middleware/csrf.js";
 import { emailTemplate, mailer } from "../services/mailer.js";
+import { sessionCookieOptions } from "../lib/auth-cookie-options.js";
 
 export const authRouter = Router();
 const limit = (max: number, windowMs = 15 * 60_000) => rateLimit({ windowMs, limit: max, standardHeaders: "draft-8", legacyHeaders: false });
@@ -24,7 +25,7 @@ const randomToken = () => randomBytes(32).toString("base64url");
 const ipHash = (ip?: string) => createHash("sha256").update(ip ?? "unknown").digest("hex").slice(0, 24);
 const audit = (action: string, actor?: unknown, metadata?: Record<string, unknown>) => AuditLog.create({ action, targetType: "account", ...(actor ? { actor } : {}), ...(metadata ? { metadata } : {}) }).catch(() => undefined);
 const origins = (config.CORS_ORIGINS ?? config.FRONTEND_ORIGIN).split(",").map((v) => v.trim());
-const cookieBase = { httpOnly: true, secure: config.NODE_ENV === "production", sameSite: config.COOKIE_SAME_SITE, ...(config.COOKIE_DOMAIN ? { domain: config.COOKIE_DOMAIN } : {}) } as const;
+const cookieBase = sessionCookieOptions(config.NODE_ENV, config.COOKIE_SAME_SITE, config.COOKIE_DOMAIN);
 const setAccess = (res: import("express").Response, id: string) => {
   res.clearCookie("kal_access", { ...cookieBase, path: "/api/v1/auth" });
   const payload = Buffer.from(JSON.stringify({ sub: id, exp: Date.now() + 15 * 60_000 })).toString("base64url");
@@ -81,6 +82,10 @@ authRouter.post("/verify-email", limit(10), async (req, res) => {
     { new: true },
   );
   if (!user) return void res.status(400).json({ error: { code: "INVALID_LINK", message: "This verification link is invalid or expired." } });
+  const refresh = randomToken();
+  const familyId = randomBytes(16).toString("hex");
+  await RefreshToken.create({ userId: user._id, tokenHash: tokenHash(refresh), familyId, expiresAt: new Date(Date.now() + 30 * 86400_000), userAgent: req.get("user-agent"), ipHash: ipHash(req.ip) });
+  setAccess(res, user.id); setRefresh(res, refresh);
   await audit("email_verified", user._id); res.json({ message: "Email verified." });
 });
 
