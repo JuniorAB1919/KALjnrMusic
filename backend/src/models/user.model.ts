@@ -1,8 +1,8 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import mongoose, { type InferSchemaType, type Model } from "mongoose";
 
 const reservedUsernames = new Set(["admin", "administrator", "api", "help", "login", "logout", "root", "support", "system", "www"]);
 
-const userSchema = new Schema(
+const userSchema = new mongoose.Schema(
   {
     username: { type: String, required: true, trim: true, lowercase: true, minlength: 3, maxlength: 20, match: /^[a-z0-9_]+$/, validate: { validator: (value: string) => !reservedUsernames.has(value), message: "Username is reserved" } },
     email: { type: String, required: true, trim: true, lowercase: true, maxlength: 254 },
@@ -31,4 +31,4 @@ userSchema.index({ username: 1 }, { unique: true, collation: { locale: "en", str
 userSchema.index({ verificationTokenHash: 1 }, { sparse: true });
 userSchema.index({ resetTokenHash: 1 }, { sparse: true });
 
-export const User = (models.User ?? model("User", userSchema)) as Model<InferSchemaType<typeof userSchema>>;
+export const User = (mongoose.models.User ?? mongoose.model("User", userSchema)) as Model<InferSchemaType<typeof userSchema>>;

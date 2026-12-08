@@ -34,10 +34,21 @@ jobs:
   backend:
     name: Backend checks
     runs-on: ubuntu-latest
+    services:
+      mongodb:
+        image: mongo:7
+        ports:
+          - 27017:27017
+        options: >-
+          --health-cmd "mongosh --quiet --eval 'db.runCommand({ ping: 1 }).ok'"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     env:
       NODE_ENV: test
       FRONTEND_ORIGIN: http://localhost:5173
       MONGODB_URI: mongodb://127.0.0.1:27017/kaljnr_auth_test
+      ACCESS_TOKEN_SECRET: ci-smoke-test-secret-at-least-32-characters-long
     defaults:
       run:
         working-directory: backend
@@ -53,4 +64,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npm run smoke
       - run: npm audit --audit-level=high

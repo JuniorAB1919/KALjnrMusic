@@ -1,12 +1,12 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import mongoose, { type InferSchemaType, type Model } from "mongoose";
 
-const auditLogSchema = new Schema(
+const auditLogSchema = new mongoose.Schema(
   {
-    actor: { type: Schema.Types.ObjectId, ref: "User" },
+    actor: { type: mongoose.Schema.Types.ObjectId, ref: "User" },
     action: { type: String, required: true, trim: true, maxlength: 120 },
     targetType: { type: String, required: true, trim: true, maxlength: 80 },
     targetId: { type: String, trim: true, maxlength: 200 },
-    metadata: { type: Schema.Types.Mixed },
+    metadata: { type: mongoose.Schema.Types.Mixed },
   },
   { timestamps: { createdAt: true, updatedAt: false } },
 );
@@ -14,4 +14,4 @@ const auditLogSchema = new Schema(
 auditLogSchema.index({ actor: 1, createdAt: -1 });
 auditLogSchema.index({ targetType: 1, targetId: 1, createdAt: -1 });
 
-export const AuditLog = (models.AuditLog ?? model("AuditLog", auditLogSchema)) as Model<InferSchemaType<typeof auditLogSchema>>;
+export const AuditLog = (mongoose.models.AuditLog ?? mongoose.model("AuditLog", auditLogSchema)) as Model<InferSchemaType<typeof auditLogSchema>>;

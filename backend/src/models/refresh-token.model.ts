@@ -1,7 +1,7 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import mongoose, { type InferSchemaType, type Model } from "mongoose";
 
-const refreshTokenSchema = new Schema({
-  userId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+const refreshTokenSchema = new mongoose.Schema({
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true, index: true },
   tokenHash: { type: String, required: true, unique: true, select: false },
   familyId: { type: String, required: true, index: true },
   expiresAt: { type: Date, required: true },
@@ -12,4 +12,4 @@ const refreshTokenSchema = new Schema({
 }, { timestamps: true });
 refreshTokenSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 refreshTokenSchema.index({ familyId: 1, revokedAt: 1 });
-export const RefreshToken = (models.RefreshToken ?? model("RefreshToken", refreshTokenSchema)) as Model<InferSchemaType<typeof refreshTokenSchema>>;
+export const RefreshToken = (mongoose.models.RefreshToken ?? mongoose.model("RefreshToken", refreshTokenSchema)) as Model<InferSchemaType<typeof refreshTokenSchema>>;

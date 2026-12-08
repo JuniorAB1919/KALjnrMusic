@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from "express";
 import rateLimit from "express-rate-limit";
-import { Types } from "mongoose";
+import mongoose from "mongoose";
 import { z } from "zod";
 import { config } from "../config/env.js";
 import { requireCsrf } from "../middleware/csrf.js";
@@ -93,7 +93,7 @@ export function createMusicRouter(dependencies: MusicRouteDependencies = {}) {
     const id = idSchema.safeParse(req.params["id"]);
     if (!id.success) return void res.status(400).json({ error: { code: "VALIDATION", message: "Playlist not found." } });
     try {
-      const local = Types.ObjectId.isValid(id.data) ? await Playlist.findById(id.data).lean() : null;
+      const local = mongoose.Types.ObjectId.isValid(id.data) ? await Playlist.findById(id.data).lean() : null;
       if (local) {
         const userId = res.locals["musicUserId"] as string | undefined;
         if (!local.isPublic && local.owner.toString() !== userId) return void res.status(404).json({ error: { code: "NOT_FOUND", message: "Playlist not found." } });
@@ -123,14 +123,14 @@ export function createMusicRouter(dependencies: MusicRouteDependencies = {}) {
   router.patch("/playlists/:id", async (req, res) => {
     const parsedId = idSchema.safeParse(req.params["id"]);
     const body = playlistWriteSchema.partial().safeParse(req.body);
-    if (!parsedId.success || !body.success || !Object.keys(body.data).length || !Types.ObjectId.isValid(parsedId.data)) return void res.status(400).json({ error: { code: "VALIDATION", message: "Check the playlist details." } });
+    if (!parsedId.success || !body.success || !Object.keys(body.data).length || !mongoose.Types.ObjectId.isValid(parsedId.data)) return void res.status(400).json({ error: { code: "VALIDATION", message: "Check the playlist details." } });
     const playlist = await Playlist.findOneAndUpdate({ _id: parsedId.data, owner: res.locals["musicUserId"] }, { $set: body.data }, { new: true }).lean();
     if (!playlist) return void res.status(404).json({ error: { code: "NOT_FOUND", message: "Playlist not found." } });
     res.json({ playlist: { id: playlist._id.toString(), title: playlist.title, description: playlist.description, isPublic: playlist.isPublic, tracks: await hydrateRefs(playlist.tracks, resolver) } });
   });
   router.delete("/playlists/:id", async (req, res) => {
     const id = idSchema.safeParse(req.params["id"]);
-    if (!id.success || !Types.ObjectId.isValid(id.data)) return void res.status(400).json({ error: { code: "VALIDATION", message: "Playlist not found." } });
+    if (!id.success || !mongoose.Types.ObjectId.isValid(id.data)) return void res.status(400).json({ error: { code: "VALIDATION", message: "Playlist not found." } });
     const removed = await Playlist.findOneAndDelete({ _id: id.data, owner: res.locals["musicUserId"] });
     if (!removed) return void res.status(404).json({ error: { code: "NOT_FOUND", message: "Playlist not found." } });
     res.sendStatus(204);
@@ -138,7 +138,7 @@ export function createMusicRouter(dependencies: MusicRouteDependencies = {}) {
   router.post("/playlists/:id/tracks", async (req, res) => {
     const id = idSchema.safeParse(req.params["id"]);
     const body = referenceSchema.safeParse(req.body);
-    if (!id.success || !body.success || !Types.ObjectId.isValid(id.data)) return void res.status(400).json({ error: { code: "VALIDATION", message: "Track reference is invalid." } });
+    if (!id.success || !body.success || !mongoose.Types.ObjectId.isValid(id.data)) return void res.status(400).json({ error: { code: "VALIDATION", message: "Track reference is invalid." } });
     const playlist = await Playlist.findOne({ _id: id.data, owner: res.locals["musicUserId"] });
     if (!playlist) return void res.status(404).json({ error: { code: "NOT_FOUND", message: "Playlist not found." } });
     playlist.tracks.push({ ...body.data, position: playlist.tracks.length } as never);
@@ -148,7 +148,7 @@ export function createMusicRouter(dependencies: MusicRouteDependencies = {}) {
   router.patch("/playlists/:id/tracks", async (req, res) => {
     const id = idSchema.safeParse(req.params["id"]);
     const body = z.object({ tracks: z.array(referenceSchema).max(500) }).safeParse(req.body);
-    if (!id.success || !body.success || !Types.ObjectId.isValid(id.data)) return void res.status(400).json({ error: { code: "VALIDATION", message: "Track order is invalid." } });
+    if (!id.success || !body.success || !mongoose.Types.ObjectId.isValid(id.data)) return void res.status(400).json({ error: { code: "VALIDATION", message: "Track order is invalid." } });
     const playlist = await Playlist.findOne({ _id: id.data, owner: res.locals["musicUserId"] });
     if (!playlist) return void res.status(404).json({ error: { code: "NOT_FOUND", message: "Playlist not found." } });
     playlist.tracks = body.data.tracks.map((track, position) => ({ ...track, position })) as never;
@@ -157,7 +157,7 @@ export function createMusicRouter(dependencies: MusicRouteDependencies = {}) {
   });
   router.delete("/playlists/:id/tracks/:trackId", async (req, res) => {
     const id = idSchema.safeParse(req.params["id"]); const trackId = idSchema.safeParse(req.params["trackId"]);
-    if (!id.success || !trackId.success || !Types.ObjectId.isValid(id.data)) return void res.status(400).json({ error: { code: "VALIDATION", message: "Track reference is invalid." } });
+    if (!id.success || !trackId.success || !mongoose.Types.ObjectId.isValid(id.data)) return void res.status(400).json({ error: { code: "VALIDATION", message: "Track reference is invalid." } });
     const playlist = await Playlist.findOne({ _id: id.data, owner: res.locals["musicUserId"] });
     if (!playlist) return void res.status(404).json({ error: { code: "NOT_FOUND", message: "Playlist not found." } });
     playlist.tracks = playlist.tracks.filter((item) => item.providerTrackId !== trackId.data).map((item, position) => ({ provider: item.provider, providerTrackId: item.providerTrackId, position })) as never;

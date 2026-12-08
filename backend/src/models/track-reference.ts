@@ -1,6 +1,6 @@
-import { Schema, type InferSchemaType } from "mongoose";
+import mongoose, { type InferSchemaType } from "mongoose";
 
-export const trackReferenceSchema = new Schema(
+export const trackReferenceSchema = new mongoose.Schema(
   {
     provider: { type: String, enum: ["audius"], required: true },
     providerTrackId: { type: String, required: true, trim: true },

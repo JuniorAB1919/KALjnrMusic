@@ -1,10 +1,10 @@
-import { model, models, Schema, type InferSchemaType, type Model } from "mongoose";
+import mongoose, { type InferSchemaType, type Model } from "mongoose";
 
 import { trackReferenceSchema } from "./track-reference.js";
 
-const likeSchema = new Schema(
+const likeSchema = new mongoose.Schema(
   {
-    user: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    user: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     track: { type: trackReferenceSchema, required: true },
   },
   { timestamps: true },
@@ -12,4 +12,4 @@ const likeSchema = new Schema(
 
 likeSchema.index({ user: 1, "track.provider": 1, "track.providerTrackId": 1 }, { unique: true });
 
-export const Like = (models.Like ?? model("Like", likeSchema)) as Model<InferSchemaType<typeof likeSchema>>;
+export const Like = (mongoose.models.Like ?? mongoose.model("Like", likeSchema)) as Model<InferSchemaType<typeof likeSchema>>;

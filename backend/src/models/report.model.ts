@@ -1,8 +1,8 @@
-import { model, models, Schema } from "mongoose";
+import mongoose from "mongoose";
 
-const reportSchema = new Schema(
+const reportSchema = new mongoose.Schema(
   {
-    reporter: { type: Schema.Types.ObjectId, ref: "User", required: true },
+    reporter: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
     targetType: { type: String, enum: ["user", "playlist", "track"], required: true },
     targetId: { type: String, required: true, trim: true },
     reason: { type: String, required: true, trim: true, maxlength: 100 },
@@ -14,4 +14,4 @@ const reportSchema = new Schema(
 
 reportSchema.index({ status: 1, createdAt: 1 });
 
-export const Report = models.Report ?? model("Report", reportSchema);
+export const Report = mongoose.models.Report ?? mongoose.model("Report", reportSchema);
