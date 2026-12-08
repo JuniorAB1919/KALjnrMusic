@@ -1,4 +1,3 @@
-import { createFileRoute, notFound } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { Alert } from "@/components/music/auth";
 import { Button } from "@/components/ui/button";
@@ -12,14 +11,7 @@ import {
   type ProviderSpikeTrack,
 } from "@/lib/provider-spike-api";
 
-export const Route = createFileRoute("/dev/provider-spike")({
-  beforeLoad: () => {
-    if (!import.meta.env.DEV) throw notFound();
-  },
-  component: ProviderSpikePage,
-});
-
-function ProviderSpikePage() {
+export function ProviderSpikePage() {
   const [access, setAccess] = useState<"checking" | "allowed" | "hidden">("checking");
   const [query, setQuery] = useState("");
   const [tracks, setTracks] = useState<ProviderSpikeTrack[]>([]);

@@ -26,6 +26,8 @@ jobs:
         working-directory: frontend
       - run: bun run build
         working-directory: frontend
+      - run: bun run check:production-routes
+        working-directory: frontend
       - run: bun audit --audit-level=high
         working-directory: frontend
 
