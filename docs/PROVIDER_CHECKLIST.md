@@ -15,6 +15,12 @@ Complete and retain evidence for each provider before integrating playback. Blan
 | 9 | How must provider removals and copyright takedowns propagate to this service? | Not established |  |  |  |  |  |  |  | The filter blocks records marked deleted/unavailable at request time; refresh cadence and takedown obligations are unknown. | written confirmation needed |
 | 10 | Has the provider given written confirmation covering the intended product and territories? | No evidence supplied |  |  |  |  |  |  |  | No agreement or provider correspondence was supplied for this spike. | not established |
 
+## Phase 3b beta evidence
+
+The private listener beta uses live Audius API responses and applies the server-side `MusicResolver` eligibility filter. It has no mock catalogue. The provider integration and listener flows are covered by mocked automated tests, but no live API sweep was run as part of implementation because no operator-supplied Audius key was configured. Therefore code behavior is technical evidence only; it is not evidence of rights, availability in Ghana, or production reliability. Items 1, 3, 5, 7, 8, and 9 remain **written confirmation needed**.
+
+Launch blockers remain: written rights confirmation for public multi-user use, Ghana and each territory, metadata/artwork caching, required attribution wording, and takedown/removal handling. Keep `MUSIC_ACCESS_MODE=off` until the private beta operator explicitly enables an allowlisted test.
+
 ## Decision record
 
 Do not enable playback until questions 1, 3, 7, and 10 are answered “yes” with evidence reviewed by the responsible product and legal reviewers. Record any conditional approval, restrictions, review date, and selected fallback. A checklist entry is not legal advice or a substitute for the provider agreement.

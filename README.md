@@ -1,13 +1,13 @@
 # KALjnr MUSIC
 
-KALjnr MUSIC is an in-development music discovery and community product. Real account creation, email verification, sign-in, and password recovery are available through the API. Music search, playback, playlists, social features, and moderation are not live.
+KALjnr MUSIC has real account creation, email verification, sign-in, and password recovery. A gated private beta can provide real Audius search and playback to explicitly allowlisted accounts only. This is not a public feature or launch approval.
 
-Music is intended to come from external providers such as Audius or Jamendo, subject to written rights confirmation for Ghana and each launch territory. The project does not accept audio uploads or intend to rip, download, or re-host provider audio. No playback is implemented in this phase.
+Audius is a candidate provider, not approved for public use. Written confirmation is still needed for multi-user rights, Ghana and other territories, caching, attribution, and takedown handling. We do not accept uploads, download, rip, re-host, proxy, or persist audio or stream URLs.
 
 ## Project directories
 
 - `frontend/` — React, TypeScript, TanStack Start/Router, Vite, Tailwind, and Lucide design preview.
-- `backend/` — Express and TypeScript API with MongoDB persistence, authentication, email, health endpoint, and provider stubs.
+- `backend/` — Express and TypeScript API with MongoDB persistence, authentication, email, private-beta music access, and health endpoint.
 - `docs/` — architecture decisions, environment variable reference, provider checklist, and fallback decision plan.
 
 ## Local development
@@ -20,7 +20,7 @@ Copy-Item .env.example .env
 npm run dev
 ```
 
-The backend requires MongoDB and an explicit browser origin. Start local MongoDB before `npm run dev`; development email can be tested with a mail catcher. See [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) and [docs/AUTH.md](docs/AUTH.md).
+The backend requires MongoDB and an explicit browser origin. Start local MongoDB before `npm run dev`. Music access defaults to off. See [backend/README.md](backend/README.md), [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md), [docs/AUTH.md](docs/AUTH.md), and [docs/AUDIUS_SPIKE.md](docs/AUDIUS_SPIKE.md).
 
 ## Launch gates
 
