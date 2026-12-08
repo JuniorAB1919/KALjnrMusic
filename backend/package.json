@@ -9,7 +9,8 @@
     "start": "node dist/server.js",
     "lint": "eslint src test",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run"
+    "test": "vitest run",
+    "spike:report": "tsx src/scripts/audius-spike-report.ts"
   },
   "dependencies": {
     "argon2": "^0.45.2",

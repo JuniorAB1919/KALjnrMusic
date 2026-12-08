@@ -11,6 +11,9 @@ const envSchema = z.object({
   APP_BASE_URL: z.string().url().optional(),
   RESEND_API_KEY: z.string().optional(),
   DEV_PRINT_EMAIL_LINKS: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+  PROVIDER_SPIKE_ENABLED: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
+  AUDIUS_API_KEY: z.string().optional(),
+  ADMIN_ALLOWLIST: z.string().default(""),
   EMAIL_FROM: z.string().optional(),
   COOKIE_DOMAIN: z.string().optional(),
   TERMS_VERSION: z.string().default("1.0"),
@@ -33,6 +36,12 @@ export const config = Object.freeze(parsed.data);
 
 if (config.NODE_ENV === "production" && config.DEV_PRINT_EMAIL_LINKS) {
   throw new Error("Invalid backend environment configuration: DEV_PRINT_EMAIL_LINKS must be false in production");
+}
+if (config.NODE_ENV === "production" && config.PROVIDER_SPIKE_ENABLED) {
+  throw new Error("Invalid backend environment configuration: PROVIDER_SPIKE_ENABLED must be false in production");
+}
+if (config.PROVIDER_SPIKE_ENABLED && !config.AUDIUS_API_KEY) {
+  throw new Error("Invalid backend environment configuration: AUDIUS_API_KEY is required when PROVIDER_SPIKE_ENABLED is true");
 }
 if (config.NODE_ENV === "production" && (!config.APP_BASE_URL || !config.RESEND_API_KEY || !config.EMAIL_FROM)) {
   throw new Error("Invalid backend environment configuration: APP_BASE_URL, RESEND_API_KEY and EMAIL_FROM are required in production");

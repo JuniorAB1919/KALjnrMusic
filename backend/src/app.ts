@@ -7,6 +7,7 @@ import { errorHandler } from "./middleware/error-handler.js";
 import { healthRouter } from "./routes/health.routes.js";
 import { authRouter } from "./routes/auth.routes.js";
 import { config } from "./config/env.js";
+import { createProviderSpikeRouter } from "./routes/provider-spike.routes.js";
 
 export function createApp() {
   const app = express();
@@ -32,7 +33,9 @@ export function createApp() {
   );
   app.use(express.json({ limit: "100kb" }));
   app.use("/api/v1/auth", authRouter);
-  app.use("/api/v1", (_req, res) => res.status(501).json({ error: { message: "Data export and account deletion are not implemented; launch blockers." } }));
+  if (config.PROVIDER_SPIKE_ENABLED) {
+    app.use("/api/v1/dev/provider", createProviderSpikeRouter());
+  }
   app.use("/health", healthRouter);
   app.use((_req, res) => {
     res.status(404).json({ error: { message: "Not found" } });

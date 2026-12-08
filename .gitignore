@@ -9,5 +9,6 @@ frontend/dist/
 frontend/.output/
 frontend/.vinxi/
 backend/dist/
+backend/reports/
 coverage/
 *.log
