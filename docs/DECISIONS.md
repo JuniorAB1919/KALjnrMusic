@@ -7,6 +7,7 @@ Status: Phase 2 authentication is implemented. Phase 3 is a private Audius spike
 - Frontend remains React + TypeScript + TanStack Start and TanStack Router, built with Vite and styled with the existing Tailwind/CSS system. Routing is TanStack Router; React Router is not used.
 - Backend is a Node.js + Express REST service written in TypeScript.
 - MongoDB with Mongoose is the persistence layer; the API connects at startup and fails fast on missing configuration.
+- `MONGODB_DNS_SERVERS` is an optional development override for Node DNS resolution before MongoDB connection; it stays unset by default and accepts only IP addresses.
 - Passwords use Argon2id. Sessions use signed 15-minute access cookies and rotating, hashed 30-day refresh tokens with reuse detection.
 - State-changing requests require a double-submit CSRF token. Cookie and CORS deployment settings are documented in AUTH.md.
 - Audius has a flag-gated private test route backed by a server-side provider client and eligibility resolver. The route is disabled by default, allowlisted, and omitted from production builds. This does not approve Audius for public use.

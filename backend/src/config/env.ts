@@ -1,5 +1,6 @@
 import "dotenv/config";
 
+import { isIP } from "node:net";
 import { z } from "zod";
 
 const envSchema = z.object({
@@ -7,6 +8,7 @@ const envSchema = z.object({
   PORT: z.coerce.number().int().min(1).max(65535).default(4000),
   FRONTEND_ORIGIN: z.string().url(),
   MONGODB_URI: z.string().min(1),
+  MONGODB_DNS_SERVERS: z.string().optional(),
   CORS_ORIGINS: z.string().optional(),
   APP_BASE_URL: z.string().url().optional(),
   RESEND_API_KEY: z.string().optional(),
@@ -36,7 +38,15 @@ if (!parsed.data.MONGODB_URI.startsWith("mongodb://") && !parsed.data.MONGODB_UR
   throw new Error("Invalid backend environment configuration: MONGODB_URI must use mongodb:// or mongodb+srv://");
 }
 
-export const config = Object.freeze(parsed.data);
+const mongoDnsServers = parsed.data.MONGODB_DNS_SERVERS?.trim()
+  ? parsed.data.MONGODB_DNS_SERVERS.split(",").map((server) => server.trim())
+  : undefined;
+
+if (mongoDnsServers?.some((server) => isIP(server) === 0)) {
+  throw new Error("Invalid backend environment configuration: MONGODB_DNS_SERVERS must be comma-separated IPv4 or IPv6 addresses");
+}
+
+export const config = Object.freeze({ ...parsed.data, MONGODB_DNS_SERVERS: mongoDnsServers });
 
 if (config.NODE_ENV === "production" && config.DEV_PRINT_EMAIL_LINKS) {
   throw new Error("Invalid backend environment configuration: DEV_PRINT_EMAIL_LINKS must be false in production");

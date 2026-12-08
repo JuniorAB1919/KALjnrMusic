@@ -17,6 +17,7 @@ Copy the relevant `.env.example` file to `.env` for local work. Never commit rea
 | `FRONTEND_ORIGIN` | Yes | Primary allowed browser origin. |
 | `CORS_ORIGINS` | No | Comma-separated strict allow-list; defaults to `FRONTEND_ORIGIN`. Never use `*` with credentials. |
 | `MONGODB_URI` | Yes | MongoDB connection string. Startup fails if invalid or missing. Never log or commit it. |
+| `MONGODB_DNS_SERVERS` | No | Optional comma-separated IPv4 or IPv6 DNS server addresses used for MongoDB lookups. When set, the backend calls `dns.setServers()` before connecting; unset preserves Node's default DNS servers. |
 | `APP_BASE_URL` | Yes in production | Public frontend origin used to construct verification and reset links. |
 | `RESEND_API_KEY` | Yes in production | Server-only Resend key. Unset in development to use the development mailer. |
 | `DEV_PRINT_EMAIL_LINKS` | No | Defaults to `false`. Set to `true` only for local development with no Resend key to print verification/reset links and recipients. The server refuses this setting in production. |
@@ -36,6 +37,8 @@ Copy the relevant `.env.example` file to `.env` for local work. Never commit rea
 For local development, install and start MongoDB locally, then use the example URI above. Set `VITE_API_BASE_URL=http://localhost:4000` in `frontend/.env`. With no Resend key, set `DEV_PRINT_EMAIL_LINKS=true` to print verification and reset links to the backend console; the startup warning makes this mode visible. Keep the flag false outside local development. To run the private music beta locally, configure the backend with `MUSIC_ACCESS_MODE=private`, an Audius API key and at least one verified email in `BETA_ALLOWLIST`; the frontend still calls only the backend. In production, configure exact CORS origins, shared cookie settings, and HTTPS. Private beta in production additionally requires `ALLOW_PRIVATE_BETA_IN_PRODUCTION=true` and is not public launch approval. See [AUTH.md](AUTH.md) for cookie and DNS setup.
 
 Install MongoDB Community Edition and start its local service on the default port `27017` (for example, `mongod --dbpath <your-data-directory>`). The backend connects to `mongodb://127.0.0.1:27017/kaljnr_music` and creates collections/indexes on use.
+
+For development networks where Node's default resolver refuses MongoDB SRV lookups, optionally set `MONGODB_DNS_SERVERS=8.8.8.8,1.1.1.1`. Use only comma-separated IPv4/IPv6 addresses; invalid entries fail startup. Leave it empty to use the operating system's default DNS configuration.
 
 Verify the sender domain in Resend by publishing its SPF and DKIM DNS records. Add DMARC when ready to monitor or enforce alignment. Until the domain is verified, Resend permits test sends only to the account owner. Never put mail credentials in `VITE_*` variables.
 

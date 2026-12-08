@@ -6,6 +6,31 @@ describe("environment safety guards", () => {
     vi.resetModules();
   });
 
+  it("parses optional MongoDB DNS servers as IP addresses", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("FRONTEND_ORIGIN", "http://localhost:5173");
+    vi.stubEnv("MONGODB_URI", "mongodb://127.0.0.1:27017/kaljnr_music");
+    vi.stubEnv("ACCESS_TOKEN_SECRET", "a-local-secret-that-is-long-enough");
+    vi.stubEnv("MONGODB_DNS_SERVERS", "8.8.8.8, 2001:4860:4860::8888");
+    vi.resetModules();
+
+    const { config } = await import("../src/config/env.js");
+    expect(config.MONGODB_DNS_SERVERS).toEqual(["8.8.8.8", "2001:4860:4860::8888"]);
+  });
+
+  it("fails fast when a MongoDB DNS server is not an IP address", async () => {
+    vi.stubEnv("NODE_ENV", "development");
+    vi.stubEnv("FRONTEND_ORIGIN", "http://localhost:5173");
+    vi.stubEnv("MONGODB_URI", "mongodb://127.0.0.1:27017/kaljnr_music");
+    vi.stubEnv("ACCESS_TOKEN_SECRET", "a-local-secret-that-is-long-enough");
+    vi.stubEnv("MONGODB_DNS_SERVERS", "8.8.8.8,dns.example.com");
+    vi.resetModules();
+
+    await expect(import("../src/config/env.js")).rejects.toThrow(
+      "MONGODB_DNS_SERVERS must be comma-separated IPv4 or IPv6 addresses",
+    );
+  });
+
   it("refuses server startup in production when dev email links are enabled", async () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("FRONTEND_ORIGIN", "https://music.example.com");
