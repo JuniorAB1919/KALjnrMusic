@@ -25,9 +25,14 @@ Copy the relevant `.env.example` file to `.env` for local work. Never commit rea
 | `COOKIE_DOMAIN` | No | Shared parent domain when frontend/API require one; omit for localhost and unrelated domains. |
 | `COOKIE_SAME_SITE` | No | `lax` locally; use `none` with HTTPS for genuinely cross-site frontend/API origins. |
 | `TERMS_VERSION` | No | Version recorded when a user accepts the terms; defaults to `1.0`. |
+| `PROVIDER_SPIKE_ENABLED` | No | Defaults to `false`. Enables private development Audius test endpoints only; production startup refuses `true`. |
+| `AUDIUS_API_KEY` | Required when spike enabled | Server-only Audius key. Never put it in a `VITE_*` variable or commit a real key. |
+| `ADMIN_ALLOWLIST` | Required for access | Comma-separated normalized account email addresses allowed to use the private spike. Everyone else receives 404. |
 
 For local development, install and start MongoDB locally, then use the example URI above. Set `VITE_API_BASE_URL=http://localhost:4000` in `frontend/.env`. With no Resend key, set `DEV_PRINT_EMAIL_LINKS=true` to print verification and reset links to the backend console; the startup warning makes this mode visible. Keep the flag false outside local development. In production, configure the verified Resend sender, API key, app URL, cookie secret, exact CORS origins, and HTTPS cookie settings. See [AUTH.md](AUTH.md) for cookie and DNS setup.
 
 Install MongoDB Community Edition and start its local service on the default port `27017` (for example, `mongod --dbpath <your-data-directory>`). The backend connects to `mongodb://127.0.0.1:27017/kaljnr_music` and creates collections/indexes on use.
 
 Verify the sender domain in Resend by publishing its SPF and DKIM DNS records. Add DMARC when ready to monitor or enforce alignment. Until the domain is verified, Resend permits test sends only to the account owner. Never put mail credentials in `VITE_*` variables.
+
+The optional `/dev/provider-spike` page is development-only. Set backend `PROVIDER_SPIKE_ENABLED=true`, `AUDIUS_API_KEY`, and `ADMIN_ALLOWLIST` to use it. Keep the API key only in the backend environment. A production frontend build excludes the route and a production backend refuses the enabled flag. See [AUDIUS_SPIKE.md](AUDIUS_SPIKE.md).

@@ -18,6 +18,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as DevProviderSpikeRouteImport } from './routes/dev.provider-spike'
 import { Route as InfoPageRouteImport } from './routes/info.$page'
 
 const IndexRoute = IndexRouteImport.update({
@@ -65,6 +66,11 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevProviderSpikeRoute = DevProviderSpikeRouteImport.update({
+  id: '/dev/provider-spike',
+  path: '/dev/provider-spike',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const InfoPageRoute = InfoPageRouteImport.update({
   id: '/info/$page',
   path: '/info/$page',
@@ -81,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/dev/provider-spike': typeof DevProviderSpikeRoute
   '/info/$page': typeof InfoPageRoute
 }
 export interface FileRoutesByTo {
@@ -93,6 +100,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/dev/provider-spike': typeof DevProviderSpikeRoute
   '/info/$page': typeof InfoPageRoute
 }
 export interface FileRoutesById {
@@ -106,6 +114,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
+  '/dev/provider-spike': typeof DevProviderSpikeRoute
   '/info/$page': typeof InfoPageRoute
 }
 export interface FileRouteTypes {
@@ -120,6 +129,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify-email'
+    | '/dev/provider-spike'
     | '/info/$page'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -132,6 +142,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify-email'
+    | '/dev/provider-spike'
     | '/info/$page'
   id:
     | '__root__'
@@ -144,6 +155,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/verify-email'
+    | '/dev/provider-spike'
     | '/info/$page'
   fileRoutesById: FileRoutesById
 }
@@ -157,6 +169,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
+  DevProviderSpikeRoute: typeof DevProviderSpikeRoute
   InfoPageRoute: typeof InfoPageRoute
 }
 
@@ -225,6 +238,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VerifyEmailRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev/provider-spike': {
+      id: '/dev/provider-spike'
+      path: '/dev/provider-spike'
+      fullPath: '/dev/provider-spike'
+      preLoaderRoute: typeof DevProviderSpikeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/info/$page': {
       id: '/info/$page'
       path: '/info/$page'
@@ -245,6 +265,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
   VerifyEmailRoute: VerifyEmailRoute,
+  DevProviderSpikeRoute: DevProviderSpikeRoute,
   InfoPageRoute: InfoPageRoute,
 }
 export const routeTree = rootRouteImport

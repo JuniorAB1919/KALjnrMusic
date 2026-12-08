@@ -1,6 +1,6 @@
 # Architecture decisions
 
-Status: Phase 2 authentication implemented; product and provider decisions remain open.
+Status: Phase 2 authentication implemented; Phase 3 is a private, development-only Audius validation spike. Provider approval remains open.
 
 ## Stack
 
@@ -9,7 +9,7 @@ Status: Phase 2 authentication implemented; product and provider decisions remai
 - MongoDB with Mongoose is the persistence layer; the API connects at startup and fails fast on missing configuration.
 - Passwords use Argon2id. Sessions use signed 15-minute access cookies and rotating, hashed 30-day refresh tokens with reuse detection.
 - State-changing requests require a double-submit CSRF token. Cookie and CORS deployment settings are documented in AUTH.md.
-- Provider integration will use a `MusicProvider` adapter boundary, with Audius and Jamendo candidates and a resolver. Provider classes in this phase are unimplemented stubs.
+- Audius has a flag-gated private test route backed by a server-side provider client and eligibility resolver. The route is disabled by default, allowlisted, and omitted from production builds. This does not approve Audius for public use.
 - Socket.IO is deferred until community functionality is approved and designed.
 
 ## Product and rights constraints
@@ -25,7 +25,7 @@ Status: Phase 2 authentication implemented; product and provider decisions remai
 
 ## Current phase boundary
 
-Account registration, verification, sign-in, sessions, and password recovery are live API flows. Music, provider API integration, and community features remain outside this phase. Design-preview wording is unchanged pending owner approval.
+Account registration, verification, sign-in, sessions, and password recovery are live API flows. Audius exploration is private and development-only; public music, playlists, likes, community, and admin features remain outside this phase. Design-preview wording is unchanged pending owner approval.
 
 ## Operations TODO
 

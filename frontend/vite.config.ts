@@ -5,12 +5,15 @@ import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 import tsconfigPaths from "vite-tsconfig-paths";
 
-export default defineConfig(({ command }) => ({
+export default defineConfig(({ command, mode }) => ({
   plugins: [
     tailwindcss(),
     tsconfigPaths({ projects: ["./tsconfig.json"] }),
     tanstackStart({
       server: { entry: "server" },
+      router: {
+        routeFileIgnorePattern: mode === "production" ? "dev\\.provider-spike\\.tsx$" : undefined,
+      },
     }),
     ...(command === "build"
       ? [
