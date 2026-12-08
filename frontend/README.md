@@ -1,8 +1,8 @@
 # KALjnr MUSIC frontend
 
-This directory contains KALjnr MUSIC, built with React, TypeScript, TanStack Start/Router, Vite, Tailwind CSS, and Lucide. Account flows call the real backend API; music playback and provider features are not live.
+This directory contains KALjnr MUSIC, built with React, TypeScript, TanStack Start/Router, Vite, Tailwind CSS, and Lucide. Account flows call the real backend API. The `/listen` routes are private-beta only and require backend allowlisting; music access is off by default.
 
-Client form checks improve feedback; the backend is authoritative for account validation. Configure `VITE_API_BASE_URL` to the backend origin when it is not `http://localhost:4000`.
+Client form checks improve feedback; the backend is authoritative for account validation. Configure `VITE_API_BASE_URL` to the backend origin when it is not `http://localhost:4000`. The music service uses credentialed backend requests and never calls Audius directly.
 
 ## Requirements
 
@@ -18,7 +18,7 @@ bun install
 bun run dev
 ```
 
-The development server URL is printed by Vite. Copy `.env.example` to `.env` only if you need to override the public API base URL; the current preview does not call an API.
+The development server URL is printed by Vite. Copy `.env.example` to `.env` only if you need to override the API base URL. Local music testing also requires backend beta configuration and an Audius API key.
 
 ## Scripts
 

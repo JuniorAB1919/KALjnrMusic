@@ -14,12 +14,23 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as ComponentsRouteImport } from './routes/components'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as HelpRouteImport } from './routes/help'
+import { Route as ListenRouteImport } from './routes/listen'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as DevProviderSpikeRouteImport } from './routes/dev.provider-spike'
 import { Route as InfoPageRouteImport } from './routes/info.$page'
+import { Route as ListenIndexRouteImport } from './routes/listen.index'
+import { Route as ListenExploreRouteImport } from './routes/listen.explore'
+import { Route as ListenHistoryRouteImport } from './routes/listen.history'
+import { Route as ListenLibraryRouteImport } from './routes/listen.library'
+import { Route as ListenLikedRouteImport } from './routes/listen.liked'
+import { Route as ListenPlaylistsRouteImport } from './routes/listen.playlists'
+import { Route as ListenQueueRouteImport } from './routes/listen.queue'
+import { Route as ListenArtistIdRouteImport } from './routes/listen.artist.$id'
+import { Route as ListenGenreGenreRouteImport } from './routes/listen.genre.$genre'
+import { Route as ListenPlaylistIdRouteImport } from './routes/listen.playlist.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -44,6 +55,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const HelpRoute = HelpRouteImport.update({
   id: '/help',
   path: '/help',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListenRoute = ListenRouteImport.update({
+  id: '/listen',
+  path: '/listen',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -76,6 +92,56 @@ const InfoPageRoute = InfoPageRouteImport.update({
   path: '/info/$page',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ListenIndexRoute = ListenIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ListenRoute,
+} as any)
+const ListenExploreRoute = ListenExploreRouteImport.update({
+  id: '/explore',
+  path: '/explore',
+  getParentRoute: () => ListenRoute,
+} as any)
+const ListenHistoryRoute = ListenHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => ListenRoute,
+} as any)
+const ListenLibraryRoute = ListenLibraryRouteImport.update({
+  id: '/library',
+  path: '/library',
+  getParentRoute: () => ListenRoute,
+} as any)
+const ListenLikedRoute = ListenLikedRouteImport.update({
+  id: '/liked',
+  path: '/liked',
+  getParentRoute: () => ListenRoute,
+} as any)
+const ListenPlaylistsRoute = ListenPlaylistsRouteImport.update({
+  id: '/playlists',
+  path: '/playlists',
+  getParentRoute: () => ListenRoute,
+} as any)
+const ListenQueueRoute = ListenQueueRouteImport.update({
+  id: '/queue',
+  path: '/queue',
+  getParentRoute: () => ListenRoute,
+} as any)
+const ListenArtistIdRoute = ListenArtistIdRouteImport.update({
+  id: '/artist/$id',
+  path: '/artist/$id',
+  getParentRoute: () => ListenRoute,
+} as any)
+const ListenGenreGenreRoute = ListenGenreGenreRouteImport.update({
+  id: '/genre/$genre',
+  path: '/genre/$genre',
+  getParentRoute: () => ListenRoute,
+} as any)
+const ListenPlaylistIdRoute = ListenPlaylistIdRouteImport.update({
+  id: '/playlist/$id',
+  path: '/playlist/$id',
+  getParentRoute: () => ListenRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -83,12 +149,23 @@ export interface FileRoutesByFullPath {
   '/components': typeof ComponentsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
+  '/listen': typeof ListenRouteWithChildren
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
   '/dev/provider-spike': typeof DevProviderSpikeRoute
   '/info/$page': typeof InfoPageRoute
+  '/listen/explore': typeof ListenExploreRoute
+  '/listen/history': typeof ListenHistoryRoute
+  '/listen/library': typeof ListenLibraryRoute
+  '/listen/liked': typeof ListenLikedRoute
+  '/listen/playlists': typeof ListenPlaylistsRoute
+  '/listen/queue': typeof ListenQueueRoute
+  '/listen/': typeof ListenIndexRoute
+  '/listen/artist/$id': typeof ListenArtistIdRoute
+  '/listen/genre/$genre': typeof ListenGenreGenreRoute
+  '/listen/playlist/$id': typeof ListenPlaylistIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -102,6 +179,16 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/dev/provider-spike': typeof DevProviderSpikeRoute
   '/info/$page': typeof InfoPageRoute
+  '/listen/explore': typeof ListenExploreRoute
+  '/listen/history': typeof ListenHistoryRoute
+  '/listen/library': typeof ListenLibraryRoute
+  '/listen/liked': typeof ListenLikedRoute
+  '/listen/playlists': typeof ListenPlaylistsRoute
+  '/listen/queue': typeof ListenQueueRoute
+  '/listen': typeof ListenIndexRoute
+  '/listen/artist/$id': typeof ListenArtistIdRoute
+  '/listen/genre/$genre': typeof ListenGenreGenreRoute
+  '/listen/playlist/$id': typeof ListenPlaylistIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -110,12 +197,23 @@ export interface FileRoutesById {
   '/components': typeof ComponentsRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/help': typeof HelpRoute
+  '/listen': typeof ListenRouteWithChildren
   '/login': typeof LoginRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/verify-email': typeof VerifyEmailRoute
   '/dev/provider-spike': typeof DevProviderSpikeRoute
   '/info/$page': typeof InfoPageRoute
+  '/listen/explore': typeof ListenExploreRoute
+  '/listen/history': typeof ListenHistoryRoute
+  '/listen/library': typeof ListenLibraryRoute
+  '/listen/liked': typeof ListenLikedRoute
+  '/listen/playlists': typeof ListenPlaylistsRoute
+  '/listen/queue': typeof ListenQueueRoute
+  '/listen/': typeof ListenIndexRoute
+  '/listen/artist/$id': typeof ListenArtistIdRoute
+  '/listen/genre/$genre': typeof ListenGenreGenreRoute
+  '/listen/playlist/$id': typeof ListenPlaylistIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -125,12 +223,23 @@ export interface FileRouteTypes {
     | '/components'
     | '/forgot-password'
     | '/help'
+    | '/listen'
     | '/login'
     | '/reset-password'
     | '/signup'
     | '/verify-email'
     | '/dev/provider-spike'
     | '/info/$page'
+    | '/listen/explore'
+    | '/listen/history'
+    | '/listen/library'
+    | '/listen/liked'
+    | '/listen/playlists'
+    | '/listen/queue'
+    | '/listen/'
+    | '/listen/artist/$id'
+    | '/listen/genre/$genre'
+    | '/listen/playlist/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -144,6 +253,16 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/dev/provider-spike'
     | '/info/$page'
+    | '/listen/explore'
+    | '/listen/history'
+    | '/listen/library'
+    | '/listen/liked'
+    | '/listen/playlists'
+    | '/listen/queue'
+    | '/listen'
+    | '/listen/artist/$id'
+    | '/listen/genre/$genre'
+    | '/listen/playlist/$id'
   id:
     | '__root__'
     | '/'
@@ -151,12 +270,23 @@ export interface FileRouteTypes {
     | '/components'
     | '/forgot-password'
     | '/help'
+    | '/listen'
     | '/login'
     | '/reset-password'
     | '/signup'
     | '/verify-email'
     | '/dev/provider-spike'
     | '/info/$page'
+    | '/listen/explore'
+    | '/listen/history'
+    | '/listen/library'
+    | '/listen/liked'
+    | '/listen/playlists'
+    | '/listen/queue'
+    | '/listen/'
+    | '/listen/artist/$id'
+    | '/listen/genre/$genre'
+    | '/listen/playlist/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -165,6 +295,7 @@ export interface RootRouteChildren {
   ComponentsRoute: typeof ComponentsRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   HelpRoute: typeof HelpRoute
+  ListenRoute: typeof ListenRouteWithChildren
   LoginRoute: typeof LoginRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
@@ -210,6 +341,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof HelpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/listen': {
+      id: '/listen'
+      path: '/listen'
+      fullPath: '/listen'
+      preLoaderRoute: typeof ListenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -252,8 +390,107 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof InfoPageRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/listen/': {
+      id: '/listen/'
+      path: '/'
+      fullPath: '/listen/'
+      preLoaderRoute: typeof ListenIndexRouteImport
+      parentRoute: typeof ListenRoute
+    }
+    '/listen/explore': {
+      id: '/listen/explore'
+      path: '/explore'
+      fullPath: '/listen/explore'
+      preLoaderRoute: typeof ListenExploreRouteImport
+      parentRoute: typeof ListenRoute
+    }
+    '/listen/history': {
+      id: '/listen/history'
+      path: '/history'
+      fullPath: '/listen/history'
+      preLoaderRoute: typeof ListenHistoryRouteImport
+      parentRoute: typeof ListenRoute
+    }
+    '/listen/library': {
+      id: '/listen/library'
+      path: '/library'
+      fullPath: '/listen/library'
+      preLoaderRoute: typeof ListenLibraryRouteImport
+      parentRoute: typeof ListenRoute
+    }
+    '/listen/liked': {
+      id: '/listen/liked'
+      path: '/liked'
+      fullPath: '/listen/liked'
+      preLoaderRoute: typeof ListenLikedRouteImport
+      parentRoute: typeof ListenRoute
+    }
+    '/listen/playlists': {
+      id: '/listen/playlists'
+      path: '/playlists'
+      fullPath: '/listen/playlists'
+      preLoaderRoute: typeof ListenPlaylistsRouteImport
+      parentRoute: typeof ListenRoute
+    }
+    '/listen/queue': {
+      id: '/listen/queue'
+      path: '/queue'
+      fullPath: '/listen/queue'
+      preLoaderRoute: typeof ListenQueueRouteImport
+      parentRoute: typeof ListenRoute
+    }
+    '/listen/artist/$id': {
+      id: '/listen/artist/$id'
+      path: '/artist/$id'
+      fullPath: '/listen/artist/$id'
+      preLoaderRoute: typeof ListenArtistIdRouteImport
+      parentRoute: typeof ListenRoute
+    }
+    '/listen/genre/$genre': {
+      id: '/listen/genre/$genre'
+      path: '/genre/$genre'
+      fullPath: '/listen/genre/$genre'
+      preLoaderRoute: typeof ListenGenreGenreRouteImport
+      parentRoute: typeof ListenRoute
+    }
+    '/listen/playlist/$id': {
+      id: '/listen/playlist/$id'
+      path: '/playlist/$id'
+      fullPath: '/listen/playlist/$id'
+      preLoaderRoute: typeof ListenPlaylistIdRouteImport
+      parentRoute: typeof ListenRoute
+    }
   }
 }
+
+interface ListenRouteChildren {
+  ListenExploreRoute: typeof ListenExploreRoute
+  ListenHistoryRoute: typeof ListenHistoryRoute
+  ListenLibraryRoute: typeof ListenLibraryRoute
+  ListenLikedRoute: typeof ListenLikedRoute
+  ListenPlaylistsRoute: typeof ListenPlaylistsRoute
+  ListenQueueRoute: typeof ListenQueueRoute
+  ListenIndexRoute: typeof ListenIndexRoute
+  ListenArtistIdRoute: typeof ListenArtistIdRoute
+  ListenGenreGenreRoute: typeof ListenGenreGenreRoute
+  ListenPlaylistIdRoute: typeof ListenPlaylistIdRoute
+}
+
+const ListenRouteChildren: ListenRouteChildren = {
+  ListenExploreRoute: ListenExploreRoute,
+  ListenHistoryRoute: ListenHistoryRoute,
+  ListenLibraryRoute: ListenLibraryRoute,
+  ListenLikedRoute: ListenLikedRoute,
+  ListenPlaylistsRoute: ListenPlaylistsRoute,
+  ListenQueueRoute: ListenQueueRoute,
+  ListenIndexRoute: ListenIndexRoute,
+  ListenArtistIdRoute: ListenArtistIdRoute,
+  ListenGenreGenreRoute: ListenGenreGenreRoute,
+  ListenPlaylistIdRoute: ListenPlaylistIdRoute,
+}
+
+const ListenRouteWithChildren =
+  ListenRoute._addFileChildren(ListenRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -261,6 +498,7 @@ const rootRouteChildren: RootRouteChildren = {
   ComponentsRoute: ComponentsRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   HelpRoute: HelpRoute,
+  ListenRoute: ListenRouteWithChildren,
   LoginRoute: LoginRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
